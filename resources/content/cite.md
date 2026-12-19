@@ -76,6 +76,21 @@ release and cite its current flagship paper:
 The constraint method itself (LOEUF) is described in Karczewski et al., Nature
 2020, [doi:10.1038/s41586-020-2308-7](https://doi.org/10.1038/s41586-020-2308-7).
 
+**Adult tissue expression** — the six `gtex_v11_*` columns are computed from
+the GTEx Analysis v11 gene median TPM (released 2025-08-22). The GTEx Portal
+asks for this acknowledgement, with the date the data were obtained:
+
+> The data used for the analyses described in this manuscript were obtained
+> from the GTEx Portal on 10/06/26.
+
+GeneTrek may not reflect the most current GTEx release; the column dialog gives
+the release each value comes from. The columns' DOI is the GTEx consortium
+paper:
+
+> The GTEx Consortium. **The GTEx Consortium atlas of genetic regulatory effects
+> across human tissues.** Science. 2020;369:1318–1330.
+> [doi:10.1126/science.aaz1776](https://doi.org/10.1126/science.aaz1776).
+
 **Nomenclature and coordinates** — gene symbols, identifiers and cross-references
 are from [HGNC](https://www.genenames.org/); coordinates are from
 [GENCODE](https://www.gencodegenes.org/) v50, with
