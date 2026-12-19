@@ -409,7 +409,7 @@ def loeuf_threshold(
 
     Read from the ``loeuf`` colour scale in ``badges.yaml`` -- its first
     ``below`` bound, the value the table colours red under -- so the plot's
-    line, the table's colours and ``is_loeuf_gnomad_v4_1_1`` restate one
+    line, the table's colours and ``is_loeuf_gnomad_v4_1_2`` restate one
     number. The line used to be a literal 0.35, gnomAD v2's cut-off, still
     drawn after the data moved to v4, whose cut-off is 0.45. The scale is
     found the way the table finds it (:func:`schema.badge_key`), so one keyed

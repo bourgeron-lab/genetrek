@@ -9,7 +9,7 @@ names. An alias is the explicit "this is the current one" pointer -- see
 ``docs/database-maintenance.md`` on why version strings are not sorted -- and a
 regex is wrong in both directions: it invents families out of names like
 ``inheritance_panelapp_20260617`` (Categorical, so a set operation raises) and
-``is_loeuf_gnomad_v4_1_1`` (Boolean but 27,084 nulls, so set arithmetic is
+``is_loeuf_gnomad_v4_1_2`` (Boolean but 27,086 nulls, so set arithmetic is
 meaningless), while missing names whose version is not the last segment, such
 as ``cancer_ncg_7_2`` and ``trrust_v2_tf``.
 """
