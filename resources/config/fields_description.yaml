@@ -1805,16 +1805,16 @@ epilepsy_genes_v7:
   derived_from: [panelapp_aus_epilepsy_20260331, panelapp_aus_myoclonic_epilepsy_20260331]
   aliases: [epilepsy_genes]
 adhd_demontis2023:
-  fullname: ADHD genes (Demontis 2023)
-  description: "ADHD genes from Demontis et al. 2023. Preliminary: not part of HC-NDD v7, and may join HC-NDD in v8."
+  fullname: ADHD genes (Demontis 2026)
+  description: "The 20 genes with a gene-based burden P < 0.001 for rare deleterious coding variants in ADHD (Demontis et al. 2026, Supplementary Table 4; exomes of 8,895 individuals with ADHD and 53,780 controls). Three are exome-wide significant: MAP1A, ANO8 and ANK2. Preliminary: not part of HC-NDD v7, and may join HC-NDD in v8. The column name keeps 2023 by mistake (it is not the 2023 GWAS)."
   update: ""
   visibility: secondary
   priority: null
   category: "NDD gene lists"
   subcategory: "Other"
-  source: "Demontis et al. 2023, Nat Genet 55:198-208"
-  doi: "10.1038/s41588-022-01285-8"
-  licence: Not open (Nat Genet 2023); factual gene list
+  source: "Demontis et al. 2026, Nature 649:909-917"
+  doi: "10.1038/s41586-025-09702-8"
+  licence: CC-BY-4.0
   universe: ""
   value_type: boolean
   id_type: null

@@ -40,8 +40,9 @@ around High-confidence NDD v7 ([documentation](/documentation)).
   Each has a short name: `autism_genes`, `idd_genes`, `epilepsy_genes`.
   `hc_ndd_v7` is now stored as the union of the three, so HC-NDD and its trait
   lists cannot drift apart.
-- **`adhd_demontis2023`**: 20 ADHD genes from Demontis et al. 2023. They are not
-  part of HC-NDD v7.
+- **`adhd_demontis2023`**: 20 ADHD genes from Demontis et al. 2026, the
+  rare-variant study (first given here as Demontis et al. 2023, the GWAS, by
+  mistake). They are not part of HC-NDD v7.
 
 **Retired.**
 
