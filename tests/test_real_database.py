@@ -368,7 +368,7 @@ class TestCovariateGuard:
     @pytest.mark.parametrize(
         ("flag", "covariate"),
         [
-            ("is_loeuf_gnomad_v4_1_1", "LOEUF decile"),
+            ("is_loeuf_gnomad_v4_1_2", "LOEUF decile"),
             ("constraint", "LOEUF decile"),
             ("is_shet_constrained", "sHet decile"),
         ],
@@ -397,7 +397,7 @@ class TestCovariateGuard:
 def test_constraint_plot_line_matches_the_loeuf_flag(real_resources, real_fields):
     """The plot's LOEUF line is the bound the shipped flag is named after.
 
-    It was a literal 0.35 (gnomAD v2) beside an ``is_loeuf_gnomad_v4_1_1``
+    It was a literal 0.35 (gnomAD v2) beside an ``is_loeuf_gnomad_v4_1_2``
     flag at 0.45 (gnomAD v4). Both now have to say the same number.
     """
     badges = yaml.safe_load(paths.badges_path(real_resources).read_text())

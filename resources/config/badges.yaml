@@ -48,7 +48,7 @@ eagle_score:
 # green are the pair deuteranopia collapses, and these columns are read daily.
 #
 # Rules are tried in order and the first match wins; a rule with no bound is the
-# fallback. The numbers restate the criteria behind `is_loeuf_gnomad_v4_1_1` and
+# fallback. The numbers restate the criteria behind `is_loeuf_gnomad_v4_1_2` and
 # `is_shet_constrained`, which sit beside each score in the table -- if a future
 # release moves a threshold, both places have to move.
 loeuf:

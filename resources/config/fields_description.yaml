@@ -1069,9 +1069,9 @@ soeuf:
   derived_op: null
   derived_from: []
   aliases: []
-is_loeuf_gnomad_v4_1_1:
+is_loeuf_gnomad_v4_1_2:
   fullname: LOEUF score < 0.45
-  description: "LOEUF < 0.45, the cut-off gnomAD v4 recommends for supporting the interpretation of Mendelian disease: about the 15% of genes most intolerant to loss-of-function variants (0.449 is the 15th percentile of gnomAD's MANE Select LOEUF thresholds). Null where gnomAD v4.1.2 has no LOEUF for the gene. The name keeps v4_1_1: v4.1.2 changed no LOEUF value, only gnomAD's rank and bin fields."
+  description: "LOEUF < 0.45, the cut-off gnomAD v4 recommends for supporting the interpretation of Mendelian disease: about the 15% of genes most intolerant to loss-of-function variants (0.449 is the 15th percentile of gnomAD's MANE Select LOEUF thresholds). Null where gnomAD v4.1.2 has no LOEUF for the gene. Named is_loeuf_gnomad_v4_1_1 until 2026-12 (v4.1.2 changed no LOEUF value, only gnomAD's rank and bin fields); that name remains an alias."
   update: "20261118"
   visibility: secondary
   priority: 10
@@ -1089,7 +1089,7 @@ is_loeuf_gnomad_v4_1_1:
   source_file: "GeneListForGeneTrek_20260904.txt"
   derived_op: external
   derived_from: [loeuf]
-  aliases: []
+  aliases: [is_loeuf_gnomad_v4_1_1]
 gnomad_gene_flags:
   fullname: gnomAD gene flags
   description: "gnomAD v4.1.2 gene-level quality flags: low_exome_coverage, low_exome_mapping_quality, or both"
@@ -1151,7 +1151,7 @@ constraint:
   added: "20260924"
   source_file: "GeneListForGeneTrek_20260904.txt"
   derived_op: external
-  derived_from: [is_loeuf_gnomad_v4_1_1, is_shet_constrained]
+  derived_from: [is_loeuf_gnomad_v4_1_2, is_shet_constrained]
   aliases: []
 eagle_score:
   fullname: EAGLE class

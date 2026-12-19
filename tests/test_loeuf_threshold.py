@@ -1,7 +1,7 @@
 """The constraint plot's LOEUF line comes from the table's colour scale.
 
 It used to be a literal 0.35 (gnomAD v2's cut-off) while the table, the
-``is_loeuf_gnomad_v4_1_1`` flag and the badge all said 0.45 (gnomAD v4's).
+``is_loeuf_gnomad_v4_1_2`` flag and the badge all said 0.45 (gnomAD v4's).
 """
 
 from __future__ import annotations
