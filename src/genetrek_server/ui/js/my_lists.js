@@ -15,6 +15,13 @@
  *   userListFile     {upload, name, text, part, parts}
  *                    -- a file the user chose to import, in chunks
  *   userListsError   {message}        -- a failed write or unreadable file
+ *   savedColumnsLoaded {store, error}  -- the visitor's own default columns,
+ *                    once per page load, after the lists (so a saved list
+ *                    column is offered by the time it arrives)
+ *
+ * The saved default columns are a second key, `genetrek.columns`: column
+ * names and the release they were saved with, never genes. Python builds the
+ * record (services/column_defaults.py) and calls gtColumns.save/forget.
  *
  * Files are read here, in the browser, and their text sent over the page's
  * websocket -- never as an HTTP upload, which the server would spool to disk
@@ -24,12 +31,14 @@
  */
 (function () {
     var KEY = 'genetrek.my_lists';
+    var COLUMNS_KEY = 'genetrek.columns';
     var FORMAT = 1;
     var SHARE_RE = /(?:^#|&)lists=([A-Za-z0-9_-]+)/;
     var MAX_MESSAGE_BYTES = 900000;
     var MAX_IMPORT_BYTES = 8000000;
     var IMPORT_CHUNK_CHARS = 250000;
     var sharedChecked = false;
+    var columnsAnnounced = false;
 
     function emit(name, args) {
         (function attempt(n) {
@@ -120,12 +129,53 @@
                 error: store.error || null,
             });
         });
+        // Once per page load: another tab saving a default must not change
+        // the columns of a table someone is reading here.
+        if (!columnsAnnounced) {
+            columnsAnnounced = true;
+            emit('savedColumnsLoaded', readColumns());
+        }
         if (!sharedChecked) {
             sharedChecked = true;
             var match = window.location.hash.match(SHARE_RE);
             if (match) emit('sharedLists', { payload: match[1] });
         }
     }
+
+    function readColumns() {
+        var raw;
+        try {
+            raw = window.localStorage.getItem(COLUMNS_KEY);
+        } catch (err) {
+            return { store: null, error: 'unavailable' };
+        }
+        if (!raw) return { store: null, error: null };
+        try {
+            return { store: JSON.parse(raw), error: null };
+        } catch (err) {
+            return { store: null, error: 'damaged' };
+        }
+    }
+
+    window.gtColumns = {
+        save: function (store) {
+            try {
+                window.localStorage.setItem(COLUMNS_KEY, JSON.stringify(store));
+                return true;
+            } catch (err) {
+                emit('userListsError', {
+                    message: 'Your browser refused to save the default columns (storage disabled?).',
+                });
+                return false;
+            }
+        },
+        forget: function () {
+            try {
+                window.localStorage.removeItem(COLUMNS_KEY);
+            } catch (err) { /* nothing stored, nothing to forget */ }
+            return true;
+        },
+    };
 
     function pickFile() {
         var input = document.createElement('input');
