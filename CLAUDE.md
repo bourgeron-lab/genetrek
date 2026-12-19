@@ -32,6 +32,7 @@ src/genetrek_server/
   services/lookup.py  – Field/gene lookups shared by the API and the UI dialogs
   services/versions.py – Compares coexisting versions of a gene list (the changelog table)
   services/column_reference.py – Every column's metadata + counts (the /columns page, its TSV)
+  services/column_defaults.py – The visitor's saved default columns: the stored record, read via aliases
   services/user_lists.py – My lists on the site: browser limits, labels, table columns; re-exports
                         the model and codec from `genetrek.lists`
   services/compare.py – Gene-set comparison: background restriction, pairwise Fisher/BH, LOEUF
@@ -102,7 +103,9 @@ server imports it, never the reverse -- the client must install without FastAPI 
   and the `db/` tooling parse through `FieldMeta`. Don't duplicate the key list.
 - Resource paths come from `paths.py`. Never hardcode `Path(__file__).parent.parent...`.
 - **User lists (My lists) live in the visitor's browser only** -- `localStorage` key
-  `genetrek.my_lists`, written by `ui/js/my_lists.js`. The server gets them over the page's
+  `genetrek.my_lists`, written by `ui/js/my_lists.js`. The visitor's default columns
+  (Select Columns → My default) are a second key there, `genetrek.columns`: column
+  names only, resolved through aliases on load (`services/column_defaults.py`). The server gets them over the page's
   websocket while a tab is open, keeps them in that tab's `state`, and must never write,
   cache or log them: no `app.storage`, no cookies, no `ui.upload` (it spools files over
   1 MiB to disk and caps size only client-side -- imports are read in the browser and sent

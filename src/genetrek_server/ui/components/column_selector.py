@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import datetime as dt
+import json
 from typing import TYPE_CHECKING, Any
 
 from nicegui import ui
 
 from genetrek_server.schema import ColumnGroup, in_display_order
+from genetrek_server.services import column_defaults
 from genetrek_server.ui.components.column_info_dialog import column_tooltip
 
 if TYPE_CHECKING:
@@ -131,6 +134,10 @@ def create_column_selector(
     # Mutated in place when the visitor's lists change, so every closure
     # below sees the current set.
     offered = list(database_offered)
+    # The app default is the primary columns, never a visitor's list.
+    app_default = [c for c in config.primary_columns if c != locked]
+    #: The visitor's saved default, once their browser has sent it.
+    saved: dict[str, column_defaults.SavedColumns | None] = {"value": None}
     database_tooltips = {
         col: column_tooltip(config.display_config.get(col, {}))
         for col in config.visible_columns
@@ -184,6 +191,16 @@ def create_column_selector(
         with ui.row().classes("gap-2 mb-2 items-center w-full"):
             ui.button("All", on_click=lambda: set_all(value=True)).props("dense")
             ui.button("None", on_click=lambda: set_all(value=False)).props("dense")
+            ui.button(
+                "Default",
+                on_click=lambda: show_selection(app_default),
+            ).props("dense").tooltip("The columns GeneTrek shows when it opens")
+            with ui.dropdown_button("My default", auto_close=True).props(
+                "dense outline",
+            ) as my_default_menu:
+                apply_item = ui.item("Show my default", on_click=lambda: apply_saved())
+                ui.item("Save current columns as my default", on_click=lambda: save())
+                forget_item = ui.item("Forget my default", on_click=lambda: forget())
             search = (
                 ui.input(placeholder="Filter by column label")
                 .props("outlined dense clearable")
@@ -219,6 +236,8 @@ def create_column_selector(
                 "{{ props.node.label }}</span>",
             )
 
+        saved_note = ui.label().classes("text-xs text-grey-7")
+
         with ui.row().classes("w-full justify-between items-center mt-2"):
             # A new tab: navigating this one would tear down the table and
             # lose its filters, sort and pagination.
@@ -226,6 +245,18 @@ def create_column_selector(
                 "text-sm",
             )
             ui.button("Close", on_click=column_dialog.close).props("flat")
+
+    def show_selection(columns: Iterable[str]) -> None:
+        """Make the tree tick exactly these columns, then apply them.
+
+        The filter is cleared first, as for All and None: a preset acts on
+        every column, not on what the filter leaves visible.
+        """
+        wanted = [c for c in columns if c in offered]
+        search.set_value("")
+        tree.props["ticked"] = wanted
+        tree.update()
+        apply_selection(wanted)
 
     def set_all(*, value: bool) -> None:
         """Tick or untick every offered column.
@@ -246,6 +277,78 @@ def create_column_selector(
         else:
             tree.untick(offered)
         apply_selection(offered if value else ())
+
+    # -- the visitor's own default, kept in their browser ------------------
+    def refresh_saved_note() -> None:
+        current = saved["value"]
+        apply_item.set_enabled(current is not None)
+        forget_item.set_enabled(current is not None)
+        if current is None:
+            saved_note.set_text(
+                "My default: none saved in this browser. GeneTrek opens with its default.",
+            )
+            return
+        text = f"My default: {len(current.columns)} column(s)"
+        if current.saved:
+            text += f", saved {current.saved}"
+        if current.release and config.release and current.release != config.release:
+            text += (
+                f" with release {current.release} (this is {config.release}:"
+                " columns added since are not in it)"
+            )
+        saved_note.set_text(text + ". Stored in this browser only.")
+        my_default_menu.update()
+
+    def apply_saved() -> None:
+        if saved["value"] is not None:
+            show_selection(saved["value"].columns)
+
+    def save() -> None:
+        chosen = [c for c in state["selected_columns"] if c != locked]
+        store = column_defaults.to_store(
+            chosen, config.release, dt.datetime.now(dt.UTC).date().isoformat()
+        )
+        ui.run_javascript(
+            f"window.gtColumns && window.gtColumns.save({json.dumps(store)});",
+        )
+        saved["value"] = column_defaults.SavedColumns(
+            columns=chosen, release=config.release, saved=store["saved"]
+        )
+        refresh_saved_note()
+        ui.notify("Saved as your default columns, in this browser.")
+
+    def forget() -> None:
+        ui.run_javascript("window.gtColumns && window.gtColumns.forget();")
+        saved["value"] = None
+        refresh_saved_note()
+        ui.notify("Your default columns are forgotten: GeneTrek opens with its own.")
+
+    def on_saved_loaded(event: Any) -> None:  # noqa: ANN401
+        """Open with the visitor's default, once, after their lists arrived."""
+        args = event.args or {}
+        if args.get("error") == "damaged":
+            ui.notify(
+                "The default columns saved in this browser could not be read.",
+                type="warning",
+            )
+        resolved = column_defaults.read_store(
+            args.get("store"), offered, config.field_aliases
+        )
+        saved["value"] = resolved
+        refresh_saved_note()
+        if resolved is None:
+            return
+        show_selection(resolved.columns)
+        if resolved.dropped:
+            ui.notify(
+                f"{len(resolved.dropped)} column(s) of your saved default are not in"
+                f" this database any more: {', '.join(resolved.dropped)}.",
+                type="warning",
+                multi_line=True,
+            )
+
+    ui.on("savedColumnsLoaded", on_saved_loaded)
+    refresh_saved_note()
 
     def handle_filter(event: Any) -> None:  # noqa: ANN401
         """Filter the tree, expanding so matches inside a category are visible.

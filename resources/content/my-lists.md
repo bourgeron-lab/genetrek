@@ -32,6 +32,14 @@ Because the browser holds the only copy, a list disappears when:
 **Export anything important.** Lists that have never been exported are marked
 *not backed up* in My lists.
 
+### Your default columns
+
+**Select Columns → My default** keeps the columns you chose in the same place as
+your lists: this browser's local storage, never the server. It holds the column
+names, including any of your lists you show as columns, the database release
+and the date you saved it. No genes. The page reads it when it opens, to show
+those columns, and **Forget my default** deletes it.
+
 ### Exporting and importing
 
 **Copy genes** (the copy icon on a list's row) puts its genes on the clipboard,

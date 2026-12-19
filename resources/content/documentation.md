@@ -22,6 +22,15 @@ source, release date and DOI, and whether it is derived from other columns. To
 review them all at once (including the few only the API exposes) see the [Column
 reference](/columns).
 
+**Choosing columns.** **Select Columns** opens the column tree. **All** and
+**None** tick or clear every column, and **Default** goes back to the columns
+GeneTrek opens with. **My default → Save current columns as my default** keeps
+your choice in this browser, and GeneTrek then opens with it; **Forget my
+default** goes back to GeneTrek's own. Your default stores column names only,
+never genes. If a later release renames a column, your default follows it; if it
+removes one, GeneTrek tells you which. Columns added after you saved are not added
+to it, so the dialog says which release you saved it with.
+
 Every source was matched to the backbone by a stable identifier (HGNC id,
 Ensembl or NCBI gene id), never by gene symbol: 175 genes changed symbol between
 two recent HGNC releases alone.
