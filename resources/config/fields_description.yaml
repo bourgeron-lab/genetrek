@@ -1804,9 +1804,9 @@ epilepsy_genes_v7:
   derived_op: external
   derived_from: [panelapp_aus_epilepsy_20260331, panelapp_aus_myoclonic_epilepsy_20260331]
   aliases: [epilepsy_genes]
-adhd_demontis2023:
+adhd_demontis2026:
   fullname: ADHD genes (Demontis 2026)
-  description: "The 20 genes with a gene-based burden P < 0.001 for rare deleterious coding variants in ADHD (Demontis et al. 2026, Supplementary Table 4; exomes of 8,895 individuals with ADHD and 53,780 controls). Three are exome-wide significant: MAP1A, ANO8 and ANK2. Preliminary: not part of HC-NDD v7, and may join HC-NDD in v8. The column name keeps 2023 by mistake (it is not the 2023 GWAS)."
+  description: "The 20 genes with a gene-based burden P < 0.001 for rare deleterious coding variants in ADHD (Demontis et al. 2026, Supplementary Table 4; exomes of 8,895 individuals with ADHD and 53,780 controls). Three are exome-wide significant: MAP1A, ANO8 and ANK2. Preliminary: not part of HC-NDD v7, and may join HC-NDD in v8. Named adhd_demontis2023 until 2026-12 by mistake; that name remains an alias."
   update: ""
   visibility: secondary
   priority: null
@@ -1824,4 +1824,4 @@ adhd_demontis2023:
   source_file: ""
   derived_op: null
   derived_from: []
-  aliases: []
+  aliases: [adhd_demontis2023]

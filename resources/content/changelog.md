@@ -42,7 +42,8 @@ around High-confidence NDD v7 ([documentation](/documentation)).
   lists cannot drift apart.
 - **`adhd_demontis2023`**: 20 ADHD genes from Demontis et al. 2026, the
   rare-variant study (first given here as Demontis et al. 2023, the GWAS, by
-  mistake). They are not part of HC-NDD v7.
+  mistake). They are not part of HC-NDD v7. Renamed `adhd_demontis2026` since;
+  the old name still works as an alias.
 
 **Retired.**
 

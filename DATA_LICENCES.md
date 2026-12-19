@@ -79,7 +79,7 @@ Do not edit it by hand.
 | `idd_genes_v7` | IDD genes v7 | CC-BY-4.0 | GeneTrek curation | 10.1016/j.biopsych.2026.10.003 |
 | `panelapp_aus_id_20260331` | PanelApp AUS Intellectual disability | None stated (PanelApp Australia) | PanelApp Australia - https://panelapp-aus.org/panels/250/ v1.731 | 10.1038/s41588-019-0528-2 |
 | `sysndd_definitive_v0_11_2` | SysNDD definitive | CC-BY-4.0 | SysNDD https://sysndd.dbmr.unibe.ch/ v0.11.2 |  |
-| `adhd_demontis2023` | ADHD genes (Demontis 2026) | CC-BY-4.0 | Demontis et al. 2026, Nature 649:909-917 | 10.1038/s41586-025-09702-8 |
+| `adhd_demontis2026` | ADHD genes (Demontis 2026) | CC-BY-4.0 | Demontis et al. 2026, Nature 649:909-917 | 10.1038/s41586-025-09702-8 |
 | `panelapp_aus_speech_apraxia_20260331` | PanelApp AUS Speech apraxia | None stated (PanelApp Australia) | PanelApp Australia - https://panelapp-aus.org/panels/4290/ v1.28 | 10.1038/s41588-019-0528-2 |
 | `cancer_combined_ncg_7_2` | Cancer gene (any source) | CC-BY-4.0 | union of NCG 7.2 and the PanelApp paediatric cancer panel |  |
 | `cancer_ncg_7_2` | Canonical cancer drivers | None stated (NCG; cite) | Network of Cancer Genes - http://network-cancer-genes.org/canonical_drivers.php NCG7.2 | 10.1186/s13059-022-02607-z |
