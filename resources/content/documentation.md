@@ -156,8 +156,10 @@ diagram; the default protein-coding background leaves out the few non-coding
 genes, such as the mitochondrial tRNA genes. Every gene of the
 PanelApp Australia Speech apraxia panel is already on one of the three lists.
 
-The review also discusses ADHD. Its 20 ADHD genes, from Demontis et al. 2023,
-are in `adhd_demontis2023`, but are not part of HC-NDD v7: the evidence is still
+The review also discusses ADHD. Its 20 ADHD genes, from the rare-variant study of
+Demontis et al. 2026 (gene-based burden P < 0.001), are in `adhd_demontis2026`
+(first named `adhd_demontis2023` by mistake, still accepted as an alias), but are
+not part of HC-NDD v7: the evidence is still
 preliminary, and they may join HC-NDD in a later version.
 
 #### Updates
