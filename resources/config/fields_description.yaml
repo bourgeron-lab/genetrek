@@ -1739,7 +1739,7 @@ gtex_v11_brain_enriched:
   added: "20261007"
   source_file: "gtex_v11_gene_median_tpm.gct.gz"
   derived_op: external
-  derived_from: [gtex_v11_brain_vs_rest_log2]
+  derived_from: [gtex_v11_brain_vs_rest_log2, gtex_v11_brain_expressed]
   aliases: []
 gtex_v11_cerebellum_enriched:
   fullname: Cerebellum-enriched (GTEx v11)
