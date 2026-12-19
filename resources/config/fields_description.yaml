@@ -1644,7 +1644,7 @@ gtex_v11_brain_max_tpm:
   priority: null
   category: "Expression"
   subcategory: "Adult tissues"
-  source: "GTEx Analysis v11 -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47)"
+  source: "GTEx Analysis v11 (released 2025-08-22) -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47). Obtained from the GTEx Portal on 2026-10-06; may not reflect the most current GTEx release."
   doi: "10.1126/science.aaz1776"
   licence: GTEx Portal Data License
   universe: "Genes in the GTEx v11 median-TPM matrix (GENCODE v47, 74,628 genes)"
@@ -1665,7 +1665,7 @@ gtex_v11_brain_expressed:
   priority: null
   category: "Expression"
   subcategory: "Adult tissues"
-  source: "GTEx Analysis v11 -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47)"
+  source: "GTEx Analysis v11 (released 2025-08-22) -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47). Obtained from the GTEx Portal on 2026-10-06; may not reflect the most current GTEx release."
   doi: "10.1126/science.aaz1776"
   licence: GTEx Portal Data License
   universe: "Genes in the GTEx v11 median-TPM matrix (GENCODE v47, 74,628 genes)"
@@ -1686,7 +1686,7 @@ gtex_v11_brain_vs_rest_log2:
   priority: null
   category: "Expression"
   subcategory: "Adult tissues"
-  source: "GTEx Analysis v11 -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47)"
+  source: "GTEx Analysis v11 (released 2025-08-22) -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47). Obtained from the GTEx Portal on 2026-10-06; may not reflect the most current GTEx release."
   doi: "10.1126/science.aaz1776"
   licence: GTEx Portal Data License
   universe: "Genes in the GTEx v11 median-TPM matrix (GENCODE v47, 74,628 genes)"
@@ -1707,7 +1707,7 @@ gtex_v11_tau:
   priority: null
   category: "Expression"
   subcategory: "Adult tissues"
-  source: "GTEx Analysis v11 -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47)"
+  source: "GTEx Analysis v11 (released 2025-08-22) -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47). Obtained from the GTEx Portal on 2026-10-06; may not reflect the most current GTEx release."
   doi: "10.1126/science.aaz1776"
   licence: GTEx Portal Data License
   universe: "Genes in the GTEx v11 median-TPM matrix with TPM > 0 in at least one of the 30 pseudo-tissues (tau is undefined for a gene expressed nowhere)"
@@ -1728,7 +1728,7 @@ gtex_v11_brain_enriched:
   priority: 10
   category: "Expression"
   subcategory: "Adult tissues"
-  source: "GTEx Analysis v11 -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47)"
+  source: "GTEx Analysis v11 (released 2025-08-22) -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47). Obtained from the GTEx Portal on 2026-10-06; may not reflect the most current GTEx release."
   doi: "10.1126/science.aaz1776"
   licence: GTEx Portal Data License
   universe: "Genes in the GTEx v11 median-TPM matrix (GENCODE v47, 74,628 genes)"
@@ -1749,7 +1749,7 @@ gtex_v11_cerebellum_enriched:
   priority: null
   category: "Expression"
   subcategory: "Adult tissues"
-  source: "GTEx Analysis v11 -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47)"
+  source: "GTEx Analysis v11 (released 2025-08-22) -- gene median TPM by tissue (RNASeQC v2.4.3, GENCODE v47). Obtained from the GTEx Portal on 2026-10-06; may not reflect the most current GTEx release."
   doi: "10.1126/science.aaz1776"
   licence: GTEx Portal Data License
   universe: "Genes in the GTEx v11 median-TPM matrix (GENCODE v47, 74,628 genes)"
