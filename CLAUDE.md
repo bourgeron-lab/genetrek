@@ -27,6 +27,8 @@ src/genetrek_server/
   api/routes.py       – FastAPI routes (/api/data, /api/download/database, /api/health)
   api/lookup_routes.py – /api/fields, /api/genes, /api/convert (same router, split for size)
   api/compare_routes.py – POST /api/compare, GET /api/backgrounds (the Compare view over HTTP)
+  api/describe_routes.py – POST /api/describe (the Describe view over HTTP)
+  api/gene_sets.py    – Sets and backgrounds from a request body, shared by compare and describe
   services/search.py  – DataFrame filtering (token search + boolean column filters)
   services/enrichment.py – Fisher exact test enrichment analysis
   services/lookup.py  – Field/gene lookups shared by the API and the UI dialogs
@@ -41,6 +43,10 @@ src/genetrek_server/
   services/compare_layout.py – Venn geometry: proportional circles (2-3), fixed ellipses (4-5)
   services/compare_figures.py – Plotly Venn/UpSet/heatmap, screen and publication styles
   services/compare_export.py – Supplementary tables (TSV/XLSX/ZIP) and the methods text
+  services/describe.py – Describe a gene set: each set against its background, property by
+                        property (rank tests, Fisher), crude and covariate-adjusted
+  services/ranks.py   – Wilcoxon rank-sum and van Elteren's stratified test
+  services/describe_figures.py / describe_export.py – Describe's ECDFs, share bars and tables
   backgrounds.py      – Comparison universes and covariates, from config/backgrounds.yaml (optional)
   visits.py           – Visit counting: the page-load report to GoatCounter ($GENETREK_GOATCOUNTER_URL)
   link_preview.py     – og:/twitter: tags and the preview image (assets/, from docs/link-preview.html)
@@ -50,7 +56,8 @@ src/genetrek_server/
   ui/styles.py        – CSS constants
   ui/components/      – gene_table, token_editor, search_drawer, stats_drawer, column_selector,
                         my_lists (every My lists dialog + the tab's list state),
-                        compare_view (the Compare tab)
+                        compare_view (the Compare tab), describe_view (the Describe tab),
+                        gene_set_choice (what both share: sets, background, covariates)
   ui/js/              – JavaScript files (gene_table.js, token_editor.js, drawer_toggle.js,
                         my_lists.js -- the only code touching localStorage and #lists=,
                         search_link.js -- reads and strips #search= (a search link),

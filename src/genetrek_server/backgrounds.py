@@ -437,6 +437,8 @@ def parse_combinations(
 # -- properties -----------------------------------------------------------------
 
 PropertyKind = Literal["numeric", "categorical"]
+PropertyScale = Literal["auto", "linear", "log", "log1p"]
+PROPERTY_SCALES: tuple[PropertyScale, ...] = ("auto", "linear", "log", "log1p")
 
 
 @dataclass(frozen=True)
@@ -452,6 +454,10 @@ class Property:
           - name: Protein length
             column: protein_length
             unit: aa
+          - name: Brain expression
+            column: gtex_v11_brain_max_tpm
+            unit: TPM
+            scale: log1p            # how figures draw it; tests are unaffected
           - name: Locus group
             column: hgnc_locus_group
             kind: categorical
@@ -460,6 +466,11 @@ class Property:
     covariate is, and is compared by ranks. A ``categorical`` one is a column,
     and each of its values is compared as a 2x2 table. Null is "not measured":
     a gene without a value is left out of that property alone.
+
+    ``scale`` is how a figure draws a numeric property -- ``linear``, ``log``,
+    or ``log1p`` (log10(1 + x), for values with many zeros such as expression
+    in TPM); ``auto`` (the default) picks linear or log from the values. Ranks
+    do not change under these transforms, so no test depends on it.
     """
 
     name: str
@@ -470,6 +481,7 @@ class Property:
     description: str = ""
     #: For ``span``: the assembly's (start, end) columns, resolved when parsed.
     span_columns: tuple[str, str] | None = None
+    scale: PropertyScale = "auto"
 
     def expr(self) -> pl.Expr:
         """The property: a float for a numeric one, text for a categorical one."""
@@ -498,7 +510,7 @@ def parse_properties(
     if not isinstance(entries, list):
         return [], ["'properties' must be a list"]
     available = set(columns)
-    allowed = {"name", "column", "span", "kind", "unit", "description"}
+    allowed = {"name", "column", "span", "kind", "unit", "description", "scale"}
     found: list[Property] = []
     problems: list[str] = []
     seen: set[str] = set()
@@ -517,6 +529,10 @@ def parse_properties(
         kind = entry.get("kind", "numeric")
         if kind not in ("numeric", "categorical"):
             problems.append(f"{what}: kind must be numeric or categorical")
+            continue
+        scale = entry.get("scale", "auto")
+        if scale not in PROPERTY_SCALES:
+            problems.append(f"{what}: scale must be one of {list(PROPERTY_SCALES)}")
             continue
         column, span = entry.get("column"), entry.get("span")
         if kind == "categorical" and span is not None:
@@ -538,6 +554,7 @@ def parse_properties(
                 unit=str(entry.get("unit") or ""),
                 description=str(entry.get("description") or ""),
                 span_columns=span_columns,
+                scale=scale,
             ),
         )
     return found, problems

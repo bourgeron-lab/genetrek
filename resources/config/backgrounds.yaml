@@ -61,6 +61,8 @@ combinations:
 # (gene length from an assembly's coordinates, no stored column) and is
 # compared by ranks; a categorical one is a column, each value compared as a
 # 2x2 table. Genes without a value are left out of that property only.
+# `scale` (auto, linear, log, log1p) is only how figures draw a property:
+# log1p is log10(1 + x), for values with many zeros such as TPM.
 properties:
   - name: Gene length
     span: GRCh38
@@ -96,6 +98,7 @@ properties:
   - name: Brain expression (GTEx max TPM)
     column: gtex_v11_brain_max_tpm
     unit: TPM
+    scale: log1p
   - name: Brain vs other tissues (GTEx log2)
     column: gtex_v11_brain_vs_rest_log2
   - name: Tissue specificity (GTEx tau)

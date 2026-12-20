@@ -18,6 +18,7 @@ from genetrek_server.services.search import parse_search_link
 from genetrek_server.ui.components.column_selector import create_column_selector
 from genetrek_server.ui.components.compare_view import CompareView
 from genetrek_server.ui.components.copy_genes import GeneCopier
+from genetrek_server.ui.components.describe_view import DescribeView
 from genetrek_server.ui.components.gene_table import GeneTable
 from genetrek_server.ui.components.header import create_header
 from genetrek_server.ui.components.my_lists import MyLists
@@ -192,7 +193,7 @@ def register_main_page(config: AppConfig, gene_index: GeneIndex | None = None) -
                         on_click=download_database,
                     ).style("background-color: #38ada9; color: white;")
 
-            # Table | Compare. Visibility is toggled rather than using
+            # Table | Compare | Describe. Visibility is toggled rather than using
             # `ui.tab_panels`: Quasar unmounts an inactive panel, which would
             # destroy the TanStack container and `window._geneTableInstance`.
             with (
@@ -205,10 +206,13 @@ def register_main_page(config: AppConfig, gene_index: GeneIndex | None = None) -
             ):
                 ui.tab("table", label="Table", icon="table_rows")
                 ui.tab("compare", label="Compare gene sets", icon="join_inner")
+                ui.tab("describe", label="Describe gene sets", icon="insights")
             view_tabs.set_value("table")
             table_view = ui.column().classes("w-full gap-2")
             compare_holder = ui.column().classes("w-full")
             compare_holder.set_visibility(False)
+            describe_holder = ui.column().classes("w-full")
+            describe_holder.set_visibility(False)
 
             def show_region(genes: frozenset[str], label: str) -> None:
                 key = config.roles.primary_key
@@ -223,11 +227,15 @@ def register_main_page(config: AppConfig, gene_index: GeneIndex | None = None) -
 
             with compare_holder:
                 compare_view = CompareView(config, state, my_lists, show_region)
+            with describe_holder:
+                describe_view = DescribeView(config, state)
 
             def switch_view(value: str) -> None:
                 table_view.set_visibility(value == "table")
                 compare_holder.set_visibility(value == "compare")
                 compare_view.set_visible(visible=value == "compare")
+                describe_holder.set_visibility(value == "describe")
+                describe_view.set_visible(visible=value == "describe")
 
             view_tabs.on_value_change(lambda e: switch_view(e.value))
 
