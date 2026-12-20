@@ -574,3 +574,125 @@ from `POST /api/compare` (see [API reference](/api-reference)). Send the
 are named in it. Anything else, such as the current search results or one of
 your lists, is written out as its genes, because the server keeps no state to
 refer to.
+
+### Describing gene sets
+
+The **Describe gene sets** tab, next to Compare, asks a different question:
+not how sets overlap, but *what kind of genes* a set holds. Are its genes
+longer, richer in GC, more mutable, more constrained or more brain-expressed
+than the background's? It takes 1 to 5 sets, chosen as in Compare (the current
+search results, any gene list in the database, your own lists). Each set is
+tested against the background alone; sets are never tested against each other.
+
+**Properties.** Every set is described on the same properties:
+
+- **gene structure**: gene length (the genomic span in GRCh38, introns
+  included), the length of the MANE Select transcript, the protein length (the
+  MANE Select CDS in amino acids), its exon count, and the number of
+  protein-coding transcripts (isoform complexity), all from GENCODE v50;
+- **GC content**: of the gene's span, of the MANE Select CDS, and of the span
+  extended by 50 kb on each side (the regional GC around the gene; for a long
+  gene it is mostly the gene's own), computed from the GRCh38 sequence of the
+  same GENCODE release;
+- **mutability**: the summed per-site mutation rate of every possible
+  synonymous, and every possible high-confidence loss-of-function, variant of
+  the gene (gnomAD v4.1.2). These are mutation rates, not gnomAD's expected
+  counts, which also depend on how well gnomAD sequenced the gene;
+- **constraint**: LOEUF and sHet;
+- **brain expression**: the brain expression level and brain-versus-other-tissue
+  ratio from GTEx v11, tissue specificity (tau), the prenatal bias of brain
+  expression in BrainSpan, and the brain specificity of the protein (Jiang et
+  al. 2020);
+- two **categorical** properties: the HGNC locus group and the chromosome.
+
+The [Column reference](/columns) gives each column's exact definition and
+coverage. A gene without a value for a property is left out of that property
+only, and the table says how many genes of each set were measured.
+
+**What each set is compared with.** By default, the background's genes outside
+the set, so the two groups share no gene, as the test assumes. **Whole
+background** keeps the set's own genes in the reference, as many papers do; the
+test is then conservative, the more so the larger the set. The universe is
+built as in Compare: the background, less every gene that some set did not
+measure, and the page says how many genes each set lost.
+
+**Numeric properties.** For each set and property:
+
+- the **medians** of the set and of the reference, and their **ratio**. A ratio
+  is only given when both medians are positive: a log2 bias or a score centred
+  on zero has no "twice as large";
+- the **effect**, the rank-biserial correlation: from −1 (every gene of the set
+  below every gene of the reference) to +1 (every one above), 0 meaning no
+  shift. It is the probability that a set gene exceeds a reference gene,
+  rescaled, so it does not depend on the units or on a log transform;
+- the **p-value** of the two-sided Wilcoxon rank-sum (Mann–Whitney) test,
+  normal approximation with ties corrected and no continuity correction, and
+  its **FDR**, Benjamini–Hochberg across every numeric row of the table (all
+  sets and all properties together).
+
+**Categorical properties.** Each value (each chromosome, each locus group) is
+tested as in Compare: the share of the set's genes with that value against the
+reference's, Fisher's exact test, the conditional maximum-likelihood odds ratio
+with its exact 95% interval, and Benjamini–Hochberg across the values of that
+property.
+
+**Adjusting for constraint.** Constrained genes are longer, more mutable and
+more often expressed in brain than the average gene, so a list rich in
+constrained genes differs from the background on all of these for that reason
+alone. Every test is therefore repeated **within strata of the covariate**
+chosen in **Adjust for**, by default LOEUF deciles: the same covariates, and the
+same strata, as in Compare.
+
+- A numeric property is tested with **van Elteren's stratified rank-sum test**:
+  the rank test is run within each stratum, and the strata are combined, each
+  weighted by 1/(n + 1) for its n genes. The weight puts the ranks of a large
+  and a small stratum on the same 0-to-1 scale, so every gene counts about
+  equally, whatever the size of its stratum.
+- A categorical value is tested with the **Cochran–Mantel–Haenszel** test, and
+  given a Mantel–Haenszel odds ratio, as in Compare.
+- Adjusted p-values have their own FDR.
+
+Compare the two columns. In the release built on HGNC 2026-09-18, against
+protein-coding genes, the high-confidence NDD genes are longer than the rest
+(median span 51 kb against 27 kb) and remain so after adjustment for LOEUF: their
+length is not only a consequence of their constraint. Their slightly lower gene
+GC content, on the other hand, is no longer significant once constraint is
+accounted for.
+
+No adjusted result is given where it would be circular:
+
+- for a **property that is the covariate**, or derived from it: LOEUF adjusted
+  for LOEUF deciles, gene length adjusted for gene length;
+- for a **set defined from the covariate**, such as a LOEUF threshold flag, as in
+  Compare. A set the covariate largely determines keeps its adjusted results
+  with a caveat.
+
+The notes above the table name every such case, and the table shows *n/a*. A set
+with fewer than 10 genes in the analysed universe is flagged: its medians and
+p-values rest on very few values.
+
+GeneTrek does not compare a set with random sets matched on length and
+constraint (resampling): the stratified test answers the same question exactly,
+gives the same result every time, and takes a fraction of a second.
+
+**Figures.** Click a row of the table to draw that property's **empirical
+cumulative distribution** (ECDF): one coloured curve per set over the
+reference's grey curve. At each value on the x axis, a curve gives the share of
+its genes at or below that value, so a curve to the right of the grey one is a
+set of larger values; the vertical gap between them is what the rank test
+measures. Lengths and mutation rates are drawn on a log axis, expression on
+log10(1 + TPM), since a third of the genes GTEx measured have 0 TPM. With
+several sets, the grey curve is the background less all of them; each test
+still uses its own reference, the background less that set. A categorical
+property is drawn as the share of each value in every set and in the
+reference.
+
+*Download figure* gives the same publication exports as Compare (SVG or PNG,
+journal column widths, Arial 7 pt, Okabe–Ito colours), with an alt text
+generated from the values drawn.
+
+*Download tables* produces the numeric results, the categorical results and a
+description of every set, as TSV files, one XLSX workbook or a ZIP, with a
+generated methods paragraph and `request.json`. Sending that request to `POST
+/api/describe` (see [API reference](/api-reference)) gives the same numbers back.
+As in Compare, nothing is stored on the server.
