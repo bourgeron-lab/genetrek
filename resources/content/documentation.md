@@ -583,6 +583,8 @@ longer, richer in GC, more mutable, more constrained or more brain-expressed
 than the background's? It takes 1 to 5 sets, chosen as in Compare (the current
 search results, any gene list in the database, your own lists). Each set is
 tested against the background alone; sets are never tested against each other.
+The **Statistics** panel's **Describe the current results** button opens this
+tab with the current results already selected, within the panel's background.
 
 **Properties.** Every set is described on the same properties:
 

@@ -251,6 +251,20 @@ def register_main_page(config: AppConfig, gene_index: GeneIndex | None = None) -
 
             state["open_compare"] = open_compare
 
+            def open_describe(background: str | None = None) -> bool:
+                """Describe the current results, from the drawer.
+
+                ``background`` is the drawer's preset, so both use the same
+                universe. False when there are no results to describe.
+                """
+                if not describe_view.open_with(["results"], background=background):
+                    return False
+                stats_drawer.hide()
+                view_tabs.set_value("describe")
+                return True
+
+            state["open_describe"] = open_describe
+
             with table_view:
                 # Controls row
                 with ui.row().classes("items-center w-full justify-between"):

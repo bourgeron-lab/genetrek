@@ -143,6 +143,27 @@ def create_stats_drawer(
 
             enrichment_results = ui.column().classes("w-full mt-4")
 
+            def describe_results() -> None:
+                open_describe = state.get("open_describe")
+                if open_describe is None:
+                    return
+                if not open_describe(background_selector.value):
+                    ui.notify(
+                        "Search first: Describe takes the current results as a set.",
+                    )
+
+            # Registered by the page after the drawer is built, so looked up on
+            # click, as "Open in Compare" does.
+            ui.button(
+                "Describe the current results",
+                icon="insights",
+                on_click=describe_results,
+            ).props("dense no-caps outline color=white").classes("mt-1").tooltip(
+                "Gene length, GC content, mutability, constraint and brain "
+                "expression of the current results against the background "
+                "above, in the Describe tab",
+            )
+
             def on_enrichment_change() -> None:
                 selected_annotation = enrichment_selector.value
                 if not selected_annotation:
