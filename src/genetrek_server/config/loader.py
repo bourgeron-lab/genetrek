@@ -11,9 +11,11 @@ from genetrek_server import paths, schema
 from genetrek_server.backgrounds import (
     Background,
     Covariate,
+    Property,
     load_backgrounds,
     load_combinations,
     load_covariates,
+    load_properties,
 )
 from genetrek_server.content import CONTENT_PAGES
 from genetrek_server.schema import (
@@ -91,6 +93,9 @@ class AppConfig:
     covariate_combinations: list[tuple[str, ...]] = field(
         default_factory=list, repr=False
     )
+    #: Gene properties the Describe view compares a set with its background on
+    #: (``backgrounds.yaml`` ``properties``), in display order. Empty without.
+    properties: list[Property] = field(default_factory=list, repr=False)
 
 
 def _load_yaml(path: Path) -> Any:  # noqa: ANN401
@@ -130,18 +135,26 @@ def _backgrounds(
     root: Path,
     columns: list[str],
     roles: Roles,
-) -> tuple[list[Background], list[Covariate], list[tuple[str, ...]]]:
-    """The comparison universes, covariates and covariate pairs, dropping bad
-    entries with a warning."""
+) -> tuple[list[Background], list[Covariate], list[tuple[str, ...]], list[Property]]:
+    """The comparison universes, covariates, covariate pairs and Describe
+    properties, dropping bad entries with a warning."""
     path = paths.backgrounds_path(root)
     backgrounds, problems = load_backgrounds(path, columns)
     covariates, covariate_problems = load_covariates(
         path, columns, assembly_spans(roles)
     )
     combinations, combination_problems = load_combinations(path, covariates)
-    for problem in [*problems, *covariate_problems, *combination_problems]:
+    properties, property_problems = load_properties(
+        path, columns, assembly_spans(roles)
+    )
+    for problem in [
+        *problems,
+        *covariate_problems,
+        *combination_problems,
+        *property_problems,
+    ]:
         print(f"Warning: backgrounds.yaml: {problem}")  # noqa: T201
-    return backgrounds, covariates, combinations
+    return backgrounds, covariates, combinations, properties
 
 
 def assembly_spans(roles: Roles) -> dict[str, tuple[str, str]]:
@@ -268,7 +281,9 @@ def load_config(resources_dir: Path | None = None) -> AppConfig:
         col for col in common_columns if df.schema.get(col) == pl.Boolean
     ]
 
-    backgrounds, covariates, combinations = _backgrounds(root, df.columns, roles)
+    backgrounds, covariates, combinations, properties = _backgrounds(
+        root, df.columns, roles
+    )
 
     return AppConfig(
         df=df,
@@ -301,4 +316,5 @@ def load_config(resources_dir: Path | None = None) -> AppConfig:
         backgrounds=backgrounds,
         covariates=covariates,
         covariate_combinations=combinations,
+        properties=properties,
     )

@@ -269,7 +269,7 @@ def exclusive_regions(sets: Sequence[frozenset[str]]) -> list[Region]:
     return sorted(regions, key=lambda r: (-r.size, len(r.members), r.members))
 
 
-def _ancestors(column: str, fields: Mapping[str, FieldMeta]) -> dict[str, list[str]]:
+def ancestors(column: str, fields: Mapping[str, FieldMeta]) -> dict[str, list[str]]:
     """Every column ``column`` is derived from, directly or through others.
 
     Maps each ancestor to the columns in between, empty for a direct parent.
@@ -317,7 +317,7 @@ def construction_reasons(
                 family.setdefault(column, alias)
 
     lineage = {
-        s.column: _ancestors(s.column, fields) for s in sets if s.column is not None
+        s.column: ancestors(s.column, fields) for s in sets if s.column is not None
     }
 
     def derived(child: GeneSet, parent: GeneSet, via: list[str]) -> str:
@@ -431,7 +431,7 @@ def defined_from(
     for index, gene_set in enumerate(sets):
         if gene_set.column is None:
             continue
-        lineage = {gene_set.column, *_ancestors(gene_set.column, fields)}
+        lineage = {gene_set.column, *ancestors(gene_set.column, fields)}
         hit = next((c for c in covariate_columns if c in lineage), None)
         if hit is not None:
             found[index] = hit

@@ -17,7 +17,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from genetrek_server import backgrounds as bg
-from genetrek_server.api import compare_routes
+from genetrek_server.api import gene_sets
 from genetrek_server.api.routes import create_router
 from genetrek_server.backgrounds import (
     Background,
@@ -301,7 +301,7 @@ def client(aliased_resources, monkeypatch):
     database.set_meta("flag_b", derived_op="external", derived_from=["score"])
     database.save()
     # The synthetic tree has 20 genes: lower the floor so a list can serve.
-    monkeypatch.setattr(compare_routes, "MIN_USER_BACKGROUND", 3)
+    monkeypatch.setattr(gene_sets, "MIN_USER_BACKGROUND", 3)
     monkeypatch.setattr(bg, "MIN_USER_BACKGROUND", 3)
     monkeypatch.setenv(ENV_VAR, str(aliased_resources.root))
     app = FastAPI()
@@ -364,7 +364,7 @@ def test_a_set_cut_from_the_covariate_is_withheld(client):
 
 
 def test_a_tiny_background_is_refused(client, monkeypatch):
-    monkeypatch.setattr(compare_routes, "MIN_USER_BACKGROUND", 200)
+    monkeypatch.setattr(gene_sets, "MIN_USER_BACKGROUND", 200)
     monkeypatch.setattr(bg, "MIN_USER_BACKGROUND", 200)
     response = client.post(
         "/api/compare",
