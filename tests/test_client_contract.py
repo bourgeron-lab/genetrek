@@ -20,11 +20,13 @@ from fastapi.testclient import TestClient
 from genetrek import (
     AmbiguousGene,
     Comparison,
+    Description,
     GeneTrek,
     NotAGeneList,
     Set,
     UnknownField,
     UnknownGene,
+    UnknownProperty,
     UnresolvedWarning,
 )
 from genetrek import lists as codec
@@ -46,6 +48,11 @@ BACKGROUNDS = {
         {"name": "Length", "span": "hg38", "bins": 3, "joint_bins": 2},
     ],
     "combinations": [["Score tertile", "Length"]],
+    "properties": [
+        {"name": "Gene length", "span": "hg38", "unit": "bp"},
+        {"name": "Score", "column": "score"},
+        {"name": "Chromosome", "column": "hg38_chr", "kind": "categorical"},
+    ],
 }
 
 
@@ -204,6 +211,80 @@ class TestBackgroundsAndCovariates:
     def test_the_backgrounds_list_spans_and_pairs(self, gt):
         info = gt.backgrounds()
         assert info["combinations"] == [["Score tertile", "Length"]]
+
+
+class TestDescribe:
+    def test_describe_returns_tables(self, gt):
+        result = gt.describe(
+            [
+                Set.field("flag_a"),
+                Set.genes(["GENE02", "GENE04", "GENE05"], label="mine"),
+            ]
+        )
+        assert isinstance(result, Description)
+        assert result.reference == "background_without_set"
+        assert set(result.numeric["property"]) == {"Gene length", "Score"}
+        assert result.numeric.height == 4
+        assert {
+            "median_set",
+            "median_ratio",
+            "rank_biserial",
+            "p_value",
+            "fdr",
+            "adjusted_for",
+            "adjusted_p_value",
+            "adjusted_unavailable",
+        } <= set(result.numeric.columns)
+        assert "adjusted" not in result.numeric.columns
+        assert set(result.categorical["property"]) == {"Chromosome"}
+        assert {"odds_ratio", "ci95_low", "adjusted_odds_ratio"} <= set(
+            result.categorical.columns
+        )
+        assert result.sets["label"].to_list()[1] == "mine"
+        assert result.properties["name"].to_list() == [
+            "Gene length",
+            "Score",
+            "Chromosome",
+        ]
+        assert result.methods
+        assert result.server == gt.url
+
+    def test_options_reach_the_server(self, gt):
+        result = gt.describe(
+            ["flag_a"],
+            background="All genes",
+            properties=["Score"],
+            reference="whole_background",
+            adjust_for=[],
+        )
+        assert result.reference == "whole_background"
+        assert result.numeric["property"].to_list() == ["Score"]
+        assert result.categorical.height == 0
+        assert result.adjusted_for == []
+        assert result.numeric["adjusted_p_value"].is_null().all()
+
+    def test_unknown_property_raises(self, gt):
+        with pytest.raises(UnknownProperty):
+            gt.describe(["flag_a"], properties=["Nope"])
+
+    def test_replay_tells_describe_from_compare(self, gt, tmp_path):
+        first = gt.describe(["flag_a"], background="All genes")
+        path = tmp_path / "request.json"
+        first.to_request_json(path)
+        again = gt.replay(path)
+        assert isinstance(again, Description)
+        assert again.numeric.equals(first.numeric)
+        compared = gt.replay({"sets": [{"field": "flag_a"}, {"field": "flag_b"}]})
+        assert isinstance(compared, Comparison)
+
+    def test_the_request_is_the_browsers(self, gt):
+        result = gt.describe(["flag_a"], adjust_for=[], properties=["Score"])
+        assert json.loads(result.to_request_json()) == {
+            "sets": [{"field": "flag_a"}],
+            "reference": "background_without_set",
+            "adjust_for": [],
+            "properties": ["Score"],
+        }
 
 
 class TestDownload:

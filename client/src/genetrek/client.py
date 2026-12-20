@@ -22,7 +22,7 @@ from genetrek.errors import (
     UnknownGene,
     from_response,
 )
-from genetrek.models import Comparison, frame
+from genetrek.models import Comparison, Description, frame
 from genetrek.sets import Set
 
 if TYPE_CHECKING:
@@ -474,15 +474,63 @@ class GeneTrek:
             request["adjust_for"] = list(adjust_for)
         return self._compare(request)
 
-    def replay(self, request: str | Path | dict[str, Any]) -> Comparison:
-        """Run a comparison again from its ``request.json`` (as the Compare
-        tab's downloads carry it) or from that body as a dict."""
+    def describe(
+        self,
+        sets: Sequence[Set | str | dict[str, Any] | Iterable[object]],
+        *,
+        background: str | Set | None = None,
+        adjust_for: Sequence[str] | None = None,
+        properties: Sequence[str] | None = None,
+        reference: Literal[
+            "background_without_set",
+            "whole_background",
+        ] = "background_without_set",
+    ) -> Description:
+        """Describe 1 to 5 gene sets against their background, as the Describe
+        tab does: gene length, GC content, constraint, mutation rate,
+        expression... property by property, crude and adjusted.
+
+        Each set is tested against the background only, never against the
+        other sets. ``reference`` is what a set is compared with: the
+        background without the set (the default), or the whole background.
+
+        ``background`` and ``adjust_for`` work as in :meth:`compare`.
+        ``properties`` names the properties to test (see
+        ``backgrounds()["properties"]``); unset, all of them. Needs API 1.3.
+        """
+        self._require((1, 3), "describe()")
+        request: dict[str, Any] = {
+            "sets": [Set.of(s).to_request() for s in sets],
+            "reference": reference,
+        }
+        if isinstance(background, Set):
+            request["background"] = background.to_request()
+        elif background is not None:
+            request["background"] = background
+        if adjust_for is not None:
+            request["adjust_for"] = list(adjust_for)
+        if properties is not None:
+            request["properties"] = list(properties)
+        return self._describe(request)
+
+    def replay(self, request: str | Path | dict[str, Any]) -> Comparison | Description:
+        """Run a comparison or a description again from its ``request.json``
+        (as the Compare and Describe tabs' downloads carry it) or from that
+        body as a dict. A body with ``reference`` or ``properties`` is a
+        description; any other, a comparison."""
         body: dict[str, Any] = (
             dict(request)
             if isinstance(request, dict)
             else json.loads(Path(request).read_text(encoding="utf-8"))
         )
+        if _is_description(body):
+            self._require((1, 3), "replaying a description")
+            return self._describe(body)
         return self._compare(body)
+
+    def _describe(self, request: dict[str, Any]) -> Description:
+        response = self._post("/api/describe", request)
+        return Description(request, response, self.url, __version__)
 
     def _compare(self, request: dict[str, Any]) -> Comparison:
         response = self._post("/api/compare", request)
@@ -560,3 +608,8 @@ def _warn_unresolved(
 def _some(values: Sequence[str], n: int = 10) -> str:
     shown = ", ".join(values[:n])
     return shown + (f" and {len(values) - n} more" if len(values) > n else "")
+
+
+def _is_description(body: dict[str, Any]) -> bool:
+    """Whether a ``request.json`` is a ``POST /api/describe`` body."""
+    return "reference" in body or "properties" in body

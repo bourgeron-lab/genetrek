@@ -42,6 +42,22 @@ gt.compare(["autism_genes", "epilepsy_genes"], background=Set.field("hc_ndd"))
 gt.compare(["autism_genes", Set.file("hits.txt")], background=Set.file("panel.txt"))
 ```
 
+What kind of genes are in a set: each set against its background, property by property
+(gene length, protein length, exon count, GC content, constraint, mutation rate, brain
+expression), crude and adjusted for constraint. Needs a server with API 1.3 (GeneTrek v8).
+
+```python
+d = gt.describe(["hc_ndd", Set.file("hits.txt")])
+d.numeric       # medians, their ratio, rank-biserial effect, Wilcoxon p and FDR, adjusted
+d.categorical   # shares by value (chromosome, locus group), odds ratio, Fisher p
+gt.describe(["hc_ndd"], properties=["Gene length", "GC content, gene"],
+            reference="whole_background", adjust_for=[])
+```
+
+Each set is compared with the background without the set (the default) or the whole
+background; never with the other sets. `gt.backgrounds()["properties"]` lists the
+properties, and `UnknownProperty` is raised for a name it does not have.
+
 `gt.backgrounds()` lists the preset backgrounds, the covariates and the pairs that can
 be combined. A list cut from a covariate (a LOEUF threshold adjusted for LOEUF) gets no
 adjusted result: `result.pairs["adjusted_unavailable"]` says why, and
@@ -51,7 +67,7 @@ Tables are [polars](https://pola.rs) DataFrames; with the `pandas` extra, `table
 A null means "not measured" and is never turned into `False`.
 
 Errors are exceptions you can catch: `UnknownGene`, `AmbiguousGene`, `UnknownField`,
-`NotAGeneList`, and `ApiError` (with the server's `.code`) for the rest. Identifiers that
+`NotAGeneList`, `UnknownProperty`, and `ApiError` (with the server's `.code`) for the rest. Identifiers that
 match no gene, or several, are reported in an `UnresolvedWarning` rather than dropped
 silently.
 
@@ -65,7 +81,9 @@ genetrek search SHANK3 chr22:50674408-50733212
 genetrek compare hc_ndd my_genes.txt:mine --out results/
 genetrek compare autism_genes epilepsy_genes --background-set hc_ndd \
     --adjust "LOEUF decile" --adjust "Gene length decile"
-genetrek replay results/request.json
+genetrek describe hc_ndd my_genes.txt:mine --out described/
+genetrek describe hc_ndd --property "Gene length" --property Chromosome
+genetrek replay results/request.json      # a comparison or a description
 genetrek download -o genetrek.parquet
 genetrek --help
 ```

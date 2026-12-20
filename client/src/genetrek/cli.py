@@ -29,15 +29,16 @@ from genetrek.config import (
 )
 from genetrek.errors import ApiError, GeneTrekError
 from genetrek.lists import identifiers_from_text
+from genetrek.models import Comparison, Description
 from genetrek.sets import Set
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from genetrek.models import Comparison
 
 app = typer.Typer(
-    help="GeneTrek from the command line: gene lists, genes, search, comparisons.",
+    help="GeneTrek from the command line: gene lists, genes, search, comparisons, "
+    "descriptions.",
     no_args_is_help=True,
     add_completion=False,
     pretty_exceptions_enable=False,
@@ -428,17 +429,120 @@ def compare(  # noqa: PLR0913 -- one Typer option each
 
 
 @app.command()
+def describe(  # noqa: PLR0913 -- one Typer option each
+    sets: Annotated[
+        list[str],
+        typer.Argument(
+            help="1-5 sets: a gene list name, a file (path[:label]) or a share link."
+        ),
+    ],
+    background: Annotated[
+        str | None, typer.Option(help="A preset background, by name.")
+    ] = None,
+    background_set: Annotated[
+        str | None,
+        typer.Option(
+            "--background-set",
+            help="Describe within a gene list instead: a name, a file "
+            "(path[:label]) or a share link, as for SET.",
+        ),
+    ] = None,
+    adjust: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="Covariate to adjust for (repeat for two, crossed); 'none' for "
+            "crude only.",
+        ),
+    ] = None,
+    prop: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--property",
+            help="A property to test (repeat for several); all when unset.",
+        ),
+    ] = None,
+    whole_background: Annotated[
+        bool,
+        typer.Option(
+            "--whole-background",
+            help="Compare each set with the whole background, not the "
+            "background without the set.",
+        ),
+    ] = False,
+    categorical: Annotated[
+        bool,
+        typer.Option(
+            "--categorical",
+            help="Print the categorical table (shares by value) instead of the "
+            "numeric one.",
+        ),
+    ] = False,
+    out: Annotated[
+        Path | None,
+        typer.Option(
+            help="Write numeric, categorical, sets, methods and request.json here."
+        ),
+    ] = None,
+) -> None:
+    """Describe gene sets against their background, as the Describe tab does;
+    prints the numeric table."""
+    built = [_set(value) for value in sets]
+    adjust_for = None if adjust is None else [a for a in adjust if a != "none"]
+    if background and background_set:
+        typer.echo("error: give --background or --background-set, not both", err=True)
+        raise typer.Exit(2)
+    within = _set(background_set) if background_set else background
+    _run(
+        lambda gt: _write(
+            gt.describe(
+                built,
+                background=within,
+                adjust_for=adjust_for,
+                properties=prop,
+                reference="whole_background"
+                if whole_background
+                else "background_without_set",
+            ),
+            out,
+            categorical=categorical,
+        )
+    )
+
+
+@app.command()
 def replay(
     request: Annotated[Path, typer.Argument(help="A request.json from a download.")],
     out: Annotated[Path | None, typer.Option()] = None,
 ) -> None:
-    """Run a downloaded comparison again, from its request.json."""
+    """Run a downloaded comparison or description again, from its request.json."""
     _run(lambda gt: _write(gt.replay(request), out))
 
 
-def _write(comparison: Comparison, out: Path | None) -> pl.DataFrame:
-    for warning in comparison.warnings:
+def _write(
+    result: Comparison | Description,
+    out: Path | None,
+    *,
+    categorical: bool = False,
+) -> pl.DataFrame:
+    for warning in result.warnings:
         typer.echo(f"warning: {warning}", err=True)
+    if isinstance(result, Comparison):
+        return _write_comparison(result, out)
+    if out is not None:
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "numeric.tsv").write_text(_tsv(result.numeric), encoding="utf-8")
+        (out / "categorical.tsv").write_text(_tsv(result.categorical), encoding="utf-8")
+        (out / "sets.tsv").write_text(_tsv(result.sets), encoding="utf-8")
+        (out / "methods.txt").write_text(result.methods + "\n", encoding="utf-8")
+        result.to_request_json(out / "request.json")
+        typer.echo(
+            f"wrote {out}/: numeric, categorical, sets, methods, request.json",
+            err=True,
+        )
+    return result.categorical if categorical else result.numeric
+
+
+def _write_comparison(comparison: Comparison, out: Path | None) -> pl.DataFrame:
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
         (out / "pairs.tsv").write_text(_tsv(comparison.pairs), encoding="utf-8")
