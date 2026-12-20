@@ -361,6 +361,7 @@ def xlsx_bytes(
     *,
     alt_texts: Mapping[str, str] | None = None,
     request: Mapping[str, object] | None = None,
+    endpoint: str = "/api/compare",
 ) -> bytes:
     """One workbook: a sheet per table, the methods text, figure alt texts, request."""
     buffer = io.BytesIO()
@@ -388,7 +389,7 @@ def xlsx_bytes(
         if request is not None:
             sheet = workbook.add_worksheet("request")
             sheet.set_column(0, 0, 110)
-            sheet.write(0, 0, "POST this JSON to /api/compare to reproduce the tables:")
+            sheet.write(0, 0, f"POST this JSON to {endpoint} to reproduce the tables:")
             sheet.write(1, 0, json.dumps(request), wrap)
     return buffer.getvalue()
 

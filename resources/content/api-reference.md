@@ -398,7 +398,8 @@ against each other (that is `POST /api/compare`).
 - `numeric`, one row per set and numeric property:
   - `n_set` (the set's genes in the universe), `n_measured` (those with a value)
     and `n_reference`;
-  - `median_set`, `median_reference` and `median_ratio`;
+  - `median_set`, `median_reference` and `median_ratio` (null unless both
+    medians are positive: a log2 bias or a centred score has no ratio);
   - `rank_biserial`: the effect size, from −1 (every set gene below every
     reference gene) to +1, 0 meaning no shift;
   - `z` and `p_value` from the two-sided Wilcoxon rank-sum (Mann–Whitney) test,

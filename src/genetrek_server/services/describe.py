@@ -87,7 +87,7 @@ class NumericResult:
     n_reference: int
     median_set: float
     median_reference: float
-    #: median_set / median_reference; NaN when the reference median is 0.
+    #: median_set / median_reference; NaN unless both medians are positive.
     median_ratio: float
     #: From -1 (every set value lower) to 1 (every one higher); 0 = no shift.
     rank_biserial: float
@@ -157,6 +157,8 @@ class Description:
     #: One sentence per thing the reader should know (guard, small sets...).
     notes: tuple[str, ...] = ()
     background_spec: str | Mapping[str, object] | None = None
+    #: The analysed universe's gene keys (``universe_size`` of them).
+    universe: frozenset[str] = frozenset()
 
 
 # -- the covariate guard -----------------------------------------------------------
@@ -288,8 +290,12 @@ def _numeric(
         "n_reference": int(b.size),
         "median_set": _median(a),
         "median_reference": median_reference,
+        # A ratio means something for a positive quantity only: a log2 bias
+        # or a score centred on 0 has no "twice as large".
         "median_ratio": (
-            _median(a) / median_reference if median_reference else math.nan
+            _median(a) / median_reference
+            if _median(a) > 0 and median_reference > 0
+            else math.nan
         ),
         "rank_biserial": ranks.rank_biserial(rank_sum),
         "z": test.z,
@@ -488,6 +494,7 @@ def describe(  # noqa: PLR0913
         covariate_names=tuple(c.name for c in covariates) if strata else (),
         notes=tuple(notes),
         background_spec=background_spec,
+        universe=universe,
     )
 
 
@@ -596,3 +603,51 @@ def methods_text(  # noqa: PLR0913
         "crude and adjusted p-values separately.",
     )
     return " ".join(text)
+
+
+# -- the samples behind one row --------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Sample:
+    """The values one curve of an ECDF is drawn from."""
+
+    label: str
+    values: np.ndarray
+    #: The reference rather than a set: drawn grey, behind the sets.
+    reference: bool = False
+
+
+def samples(
+    description: Description,
+    frame: pl.DataFrame,
+    key: str,
+    prop: Property,
+) -> list[Sample]:
+    """Each set's measured values for ``prop``, then the reference's.
+
+    With ``whole_background`` the reference curve is exactly the reference
+    tested. With ``background_without_set`` each set was tested against its
+    own (the universe less that set); one curve stands for them all, the
+    universe less *every* set, so the figure stays readable -- with one set,
+    it too is exactly the reference tested.
+    """
+    data = _values(frame, key, prop, description.universe, None)
+    out = []
+    for gene_set in description.sets:
+        in_set, _ = _split(data, gene_set.genes, "whole_background")
+        out.append(Sample(gene_set.label, data.values[in_set]))
+    if description.reference == "background_without_set":
+        every = frozenset().union(*(s.genes for s in description.sets))
+        in_any, _ = _split(data, every, "whole_background")
+        reference = data.values[~in_any]
+        label = (
+            f"{description.background}, without the set"
+            if len(description.sets) == 1
+            else f"{description.background}, without the sets"
+        )
+    else:
+        reference = data.values
+        label = description.background
+    out.append(Sample(label, reference, reference=True))
+    return out
