@@ -25,7 +25,7 @@ from genetrek_server.services import compare_figures as figures
 from genetrek_server.services import describe as ds
 from genetrek_server.services import describe_export as dexport
 from genetrek_server.services import describe_figures as dfigures
-from genetrek_server.ui.components.gene_set_choice import GeneSetChoice
+from genetrek_server.ui.components.gene_set_choice import PRESET, GeneSetChoice
 
 if TYPE_CHECKING:
     import polars as pl
@@ -167,13 +167,30 @@ class DescribeView(GeneSetChoice):
             self.reference = value  # type: ignore[assignment]
             self.refresh()
 
-    def open_with(self, set_ids: list[str]) -> None:
-        """Preselect sets, as the drawer's "Describe" does."""
+    def open_with(
+        self,
+        set_ids: list[str],
+        *,
+        background: str | None = None,
+    ) -> bool:
+        """Preselect sets, as the drawer's "Describe" does; False if none exist.
+
+        ``background`` names a preset to use, as the drawer's enrichment does.
+        """
         available = self._available()
         wanted = [s for s in set_ids if s in available][: self.max_sets]
+        if not wanted:
+            return False
         self.picker.set_options(available)
+        if background is not None:
+            choice = f"{PRESET}{background}"
+            if choice in self._background_options() and choice != (
+                self.background_choice
+            ):
+                self.background_select.set_value(choice)
         self.picker.set_value(wanted)
         self._set_selection(wanted)
+        return True
 
     # -- computing ----------------------------------------------------------
 
