@@ -322,6 +322,31 @@ def _bins(entry: Mapping[str, Any], key: str, default: int) -> int | None:
     return value
 
 
+def _column_or_span(
+    what: str,
+    column: object,
+    span: object,
+    available: set[str],
+    assemblies: Mapping[str, tuple[str, str]] | None,
+) -> tuple[tuple[str, str] | None, str]:
+    """Check a ``column``-or-``span`` entry: its span columns, or a problem.
+
+    ``what`` names the entry in the problem (``covariate 'LOEUF decile'``).
+    """
+    if (column is None) == (span is None):
+        return None, f"{what} needs exactly one of column, span"
+    if span is not None:
+        span_columns = (assemblies or {}).get(str(span))
+        if span_columns is None:
+            return None, (
+                f"{what} spans assembly {span!r}, which has no coordinate columns"
+            )
+        return span_columns, ""
+    if column not in available:
+        return None, f"{what} uses column {column!r}, which is not in the data"
+    return None, ""
+
+
 def parse_covariates(
     raw: object,
     columns: Iterable[str],
@@ -354,22 +379,11 @@ def parse_covariates(
             problems.append(f"covariate {name!r} has unknown key(s) {unknown}")
             continue
         column, span = entry.get("column"), entry.get("span")
-        if (column is None) == (span is None):
-            problems.append(f"covariate {name!r} needs exactly one of column, span")
-            continue
-        span_columns: tuple[str, str] | None = None
-        if span is not None:
-            span_columns = (assemblies or {}).get(str(span))
-            if span_columns is None:
-                problems.append(
-                    f"covariate {name!r} spans assembly {span!r}, which has no "
-                    f"coordinate columns",
-                )
-                continue
-        elif column not in available:
-            problems.append(
-                f"covariate {name!r} uses column {column!r}, which is not in the data",
-            )
+        span_columns, problem = _column_or_span(
+            f"covariate {name!r}", column, span, available, assemblies
+        )
+        if problem:
+            problems.append(problem)
             continue
         bins, joint = _bins(entry, "bins", 10), _bins(entry, "joint_bins", 5)
         if bins is None or joint is None:
@@ -420,6 +434,115 @@ def parse_combinations(
     return combinations, problems
 
 
+# -- properties -----------------------------------------------------------------
+
+PropertyKind = Literal["numeric", "categorical"]
+
+
+@dataclass(frozen=True)
+class Property:
+    """A gene property the Describe view compares a set with its background on.
+
+    Declared in ``backgrounds.yaml``, in display order::
+
+        properties:
+          - name: Gene length
+            span: GRCh38            # end - start, no stored column
+            unit: bp
+          - name: Protein length
+            column: protein_length
+            unit: aa
+          - name: Locus group
+            column: hgnc_locus_group
+            kind: categorical
+
+    A ``numeric`` property (the default) is a column or a ``span``, as a
+    covariate is, and is compared by ranks. A ``categorical`` one is a column,
+    and each of its values is compared as a 2x2 table. Null is "not measured":
+    a gene without a value is left out of that property alone.
+    """
+
+    name: str
+    column: str = ""
+    span: str = ""
+    kind: PropertyKind = "numeric"
+    unit: str = ""
+    description: str = ""
+    #: For ``span``: the assembly's (start, end) columns, resolved when parsed.
+    span_columns: tuple[str, str] | None = None
+
+    def expr(self) -> pl.Expr:
+        """The property: a float for a numeric one, text for a categorical one."""
+        if self.span_columns is not None:
+            start, end = self.span_columns
+            return pl.col(end).cast(pl.Float64) - pl.col(start).cast(pl.Float64)
+        if self.kind == "categorical":
+            return pl.col(self.column).cast(pl.String)
+        return pl.col(self.column).cast(pl.Float64)
+
+    @property
+    def what(self) -> str:
+        """The property in words: the column, or the gene length."""
+        return f"gene length ({self.span})" if self.span else self.column
+
+
+def parse_properties(
+    raw: object,
+    columns: Iterable[str],
+    assemblies: Mapping[str, tuple[str, str]] | None = None,
+) -> tuple[list[Property], list[str]]:
+    """Read the optional ``properties`` list; bad entries are dropped with a reason."""
+    entries = raw.get("properties") if isinstance(raw, dict) else None
+    if entries is None:
+        return [], []
+    if not isinstance(entries, list):
+        return [], ["'properties' must be a list"]
+    available = set(columns)
+    allowed = {"name", "column", "span", "kind", "unit", "description"}
+    found: list[Property] = []
+    problems: list[str] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict) or not str(entry.get("name") or "").strip():
+            problems.append(f"property {index + 1} needs a name")
+            continue
+        name = str(entry["name"]).strip()
+        what = f"property {name!r}"
+        if name in seen:
+            problems.append(f"{what} is declared twice")
+            continue
+        if unknown := sorted(set(entry) - allowed):
+            problems.append(f"{what} has unknown key(s) {unknown}")
+            continue
+        kind = entry.get("kind", "numeric")
+        if kind not in ("numeric", "categorical"):
+            problems.append(f"{what}: kind must be numeric or categorical")
+            continue
+        column, span = entry.get("column"), entry.get("span")
+        if kind == "categorical" and span is not None:
+            problems.append(f"{what}: a categorical property needs a column")
+            continue
+        span_columns, problem = _column_or_span(
+            what, column, span, available, assemblies
+        )
+        if problem:
+            problems.append(problem)
+            continue
+        seen.add(name)
+        found.append(
+            Property(
+                name,
+                column=str(column or ""),
+                span=str(span or ""),
+                kind=kind,
+                unit=str(entry.get("unit") or ""),
+                description=str(entry.get("description") or ""),
+                span_columns=span_columns,
+            ),
+        )
+    return found, problems
+
+
 def _read(path: Path) -> object:
     if not path.is_file():
         return None
@@ -451,3 +574,15 @@ def load_combinations(
     if raw is None:
         return [], []
     return parse_combinations(raw, covariates)
+
+
+def load_properties(
+    path: Path,
+    columns: Iterable[str],
+    assemblies: Mapping[str, tuple[str, str]] | None = None,
+) -> tuple[list[Property], list[str]]:
+    """Load the ``properties`` of ``backgrounds.yaml``, or none without the file."""
+    raw = _read(path)
+    if raw is None:
+        return [], []
+    return parse_properties(raw, columns, assemblies)

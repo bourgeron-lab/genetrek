@@ -30,7 +30,7 @@ from genetrek import (
 from genetrek import lists as codec
 
 from genetrek_server import backgrounds
-from genetrek_server.api import compare_routes
+from genetrek_server.api import gene_sets
 from genetrek_server.api.errors import API_VERSION
 from genetrek_server.api.routes import create_router
 from genetrek_server.config.loader import load_config
@@ -57,7 +57,7 @@ def gt(aliased_resources, monkeypatch) -> GeneTrek:
     )
     monkeypatch.setenv(ENV_VAR, str(aliased_resources.root))
     # 20 synthetic genes: lower the floor so a gene list can be a background.
-    monkeypatch.setattr(compare_routes, "MIN_USER_BACKGROUND", 3)
+    monkeypatch.setattr(gene_sets, "MIN_USER_BACKGROUND", 3)
     monkeypatch.setattr(backgrounds, "MIN_USER_BACKGROUND", 3)
     app = FastAPI()
     app.include_router(create_router(load_config(aliased_resources.root)))

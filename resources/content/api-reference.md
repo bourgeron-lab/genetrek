@@ -349,7 +349,7 @@ link or file, a list made for a database keyed differently, or a supplied backgr
 under 200 genes (`invalid_background`).
 
 **Your lists are not kept.** The API stores nothing. A list sent in the body of
-`POST /api/compare` or `POST /api/convert` is used to compute the response and
+`POST /api/compare`, `POST /api/describe` or `POST /api/convert` is used to compute the response and
 then discarded. It is not written to disk or logged; access logs record the URL,
 not the body. This is the same promise **My lists** makes in the browser. See
 [My lists & your data](/my-lists).
@@ -357,7 +357,71 @@ not the body. This is the same promise **My lists** makes in the browser. See
 `GET /api/backgrounds` lists the preset backgrounds, with their definitions and
 sizes; the covariates, with how their strata are built (a `column`, or `span` for
 gene length from an assembly's coordinates; `bins`, and `joint_bins` when
-crossed); and the `combinations` the Compare tab offers for a joint adjustment.
+crossed); the `combinations` the Compare tab offers for a joint adjustment; and the
+`properties` that `POST /api/describe` tests.
+
+### Describing gene sets
+
+```
+POST /api/describe
+```
+
+`POST /api/describe` asks what kind of genes a set holds: are they longer, richer
+in GC, more constrained or more brain-expressed than the background? Each set is
+tested against the background alone, property by property; sets are never tested
+against each other (that is `POST /api/compare`).
+
+**The request.** Between 1 and 5 `sets`, each given exactly as for `POST
+/api/compare` (`field`, `genes`, `lists_file` or `share`, with `label`). Then:
+
+- `background` and `adjust_for`: as for `POST /api/compare`. The adjusted results
+  are stratified by the same covariate strata;
+- `properties`: the property names to test, from `GET /api/backgrounds`. Omitted
+  means all of them;
+- `reference`: what each set is compared with. `background_without_set` (the
+  default) is the background's genes outside the set, so the two groups are
+  disjoint; `whole_background` is every gene of the background, the set included.
+
+```
+{"sets": [{"field": "hc_ndd"}], "properties": ["Gene length", "GC content, gene"]}
+```
+
+**The response:**
+
+- `release`, `key`, `background`, `sets` and `adjusted_for`: as for `POST
+  /api/compare`. The analysed universe is the background less the genes that a
+  set with partial coverage did not measure;
+- `reference`: which reference was used;
+- `properties`: each property tested, with its `kind` (`numeric` or
+  `categorical`), its `column` (or `span` for gene length), `unit` and
+  `description`;
+- `numeric`, one row per set and numeric property:
+  - `n_set` (the set's genes in the universe), `n_measured` (those with a value)
+    and `n_reference`;
+  - `median_set`, `median_reference` and `median_ratio`;
+  - `rank_biserial`: the effect size, from −1 (every set gene below every
+    reference gene) to +1, 0 meaning no shift;
+  - `z` and `p_value` from the two-sided Wilcoxon rank-sum (Mann–Whitney) test,
+    normal approximation with ties corrected; `fdr` from Benjamini–Hochberg across
+    every numeric row of the response;
+  - `adjusted`: the van Elteren stratified rank-sum test within the covariate's
+    strata, each stratum weighted by 1/(n + 1): `z`, `p_value` and its own `fdr`,
+    `strata_used`, and a `caveat` when the covariate largely determines the set;
+  - `adjusted_unavailable`: why `adjusted` is null although a covariate applies,
+    for instance a property that is the covariate itself, or a set defined from it;
+- `categorical`, one row per set, property and value (a locus group, a
+  chromosome):
+  - `n_set_with` of `n_set_measured`, `share_set`, and the same for the
+    reference;
+  - `odds_ratio`, `ci95` and `p_value` from Fisher's exact test, as in `POST
+    /api/compare`; `fdr` across the values of that property;
+  - `adjusted`: Mantel–Haenszel odds ratio and Cochran–Mantel–Haenszel test over
+    the covariate's strata, as in Compare, and `adjusted_unavailable`;
+- `methods` and `warnings`: as for `POST /api/compare`. A set left with fewer than
+  10 genes in the analysed universe is flagged.
+
+**Errors.** As for `POST /api/compare`, plus fewer than 1 or more than 5 sets, and
+`unknown_property` for a property not listed by `GET /api/backgrounds`.
 
 ### Downloading everything
 
@@ -373,10 +437,11 @@ The whole table, every column, serialised on request.
 `GET /api/health` reports the server's `api_version`, and every `/api` response
 carries it in an `X-GeneTrek-API-Version` header. A minor version adds endpoints,
 fields or error codes and breaks nothing; a major version would break existing
-callers. This page describes version 1.2. Version 1.1 added `POST /api/genes`, `POST
+callers. This page describes version 1.3. Version 1.1 added `POST /api/genes`, `POST
 /api/search`, error codes and `database_release` (the database's release stamp,
 beside `release`, the build); 1.2 added gene-list and supplied backgrounds, two
-covariates at once, and the covariate check (`adjusted_unavailable`, `caveat`).
+covariates at once, and the covariate check (`adjusted_unavailable`, `caveat`); 1.3
+added `POST /api/describe` and `properties` in `GET /api/backgrounds`.
 
 Every error is `{"detail": ..., "code": ...}`. `detail` is a message for people and
 may change; `code` is for programs and does not. A 422 for a malformed request keeps
@@ -396,6 +461,7 @@ FastAPI's list of problems in `detail`.
 | `unknown_genome` | The genome assembly is not one this database carries. |
 | `unknown_background` | No comparison background has this name. |
 | `unknown_covariate` | No covariate has this name. |
+| `unknown_property` | No Describe property has this name. |
 | `invalid_background` | A supplied background cannot be used (too small, or unreadable). |
 | `invalid_set` | A comparison set cannot be read (see detail). |
 | `invalid_request` | The request body or parameters are malformed. |

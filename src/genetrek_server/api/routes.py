@@ -15,7 +15,9 @@ from fastapi.responses import (
 
 from genetrek_server import paths
 from genetrek_server.api.compare_routes import register_compare_routes
+from genetrek_server.api.describe_routes import register_describe_routes
 from genetrek_server.api.errors import API_VERSION, ApiError, VersionedRoute
+from genetrek_server.api.gene_sets import set_sources
 from genetrek_server.api.lookup_routes import register_lookup_routes
 from genetrek_server.models.schemas import DataResponse
 from genetrek_server.services import lookup, pending_downloads
@@ -105,11 +107,15 @@ def create_router(
 
         raise ApiError(400, "unknown_format", "Invalid format. Use tsv or parquet.")
 
-    # One resolver for the lookup and the compare endpoints. Built here when
-    # the caller did not share one -- a test client, typically.
+    # One resolver for the lookup, compare and describe endpoints. Built here
+    # when the caller did not share one -- a test client, typically.
     resolver = resolver or lookup.build_gene_index(config)
     register_lookup_routes(router, config, resolver)
-    register_compare_routes(router, config, resolver)
+    # Compare and Describe read sets and backgrounds the same way, with the
+    # same caches.
+    sources = set_sources(config, resolver)
+    register_compare_routes(router, config, sources)
+    register_describe_routes(router, config, sources)
 
     @router.get("/health")
     def health() -> dict[str, str | int]:

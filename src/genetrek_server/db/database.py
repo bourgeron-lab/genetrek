@@ -31,6 +31,7 @@ from genetrek_server.backgrounds import (
     load_backgrounds,
     load_combinations,
     load_covariates,
+    load_properties,
 )
 from genetrek_server.content import CONTENT_PAGES
 from genetrek_server.db import storage
@@ -1851,6 +1852,12 @@ class Database:
             covariates,
         )
         report.warnings.extend(f"backgrounds.yaml: {p}" for p in combination_problems)
+        _, property_problems = load_properties(
+            paths.backgrounds_path(self._resources),
+            columns,
+            {name: (loc.start, loc.end) for name, loc in self.roles.assemblies.items()},
+        )
+        report.warnings.extend(f"backgrounds.yaml: {p}" for p in property_problems)
 
         try:
             categories = schema.load_categories_yaml(

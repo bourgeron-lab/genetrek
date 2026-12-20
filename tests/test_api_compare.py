@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 
 from genetrek_server.api.routes import create_router
 from genetrek_server.config.loader import load_config
-from genetrek_server.models.schemas import CompareRequest, CompareSet
+from genetrek_server.models.schemas import CompareRequest, CompareSet, DescribeRequest
 from genetrek_server.paths import ENV_VAR
 from genetrek_server.services import compare as cmp
 from genetrek_server.services import compare_export as export
@@ -318,5 +318,12 @@ def test_the_api_reference_documents_every_request_key():
     ).read_text(encoding="utf-8")
     for name in (*CompareRequest.model_fields, *CompareSet.model_fields):
         assert f"`{name}`" in reference, name
-    for route in ("POST /api/compare", "/api/backgrounds", "POST /api/convert"):
+    for name in DescribeRequest.model_fields:
+        assert f"`{name}`" in reference, name
+    for route in (
+        "POST /api/compare",
+        "POST /api/describe",
+        "/api/backgrounds",
+        "POST /api/convert",
+    ):
         assert route in reference, route

@@ -55,3 +55,58 @@ covariates:
 combinations:
   - [LOEUF decile, Gene length decile]
   - [sHet decile, Gene length decile]
+
+# Gene properties the Describe view compares a gene set with its background on,
+# in display order. A numeric property (the default) is a column or a `span`
+# (gene length from an assembly's coordinates, no stored column) and is
+# compared by ranks; a categorical one is a column, each value compared as a
+# 2x2 table. Genes without a value are left out of that property only.
+properties:
+  - name: Gene length
+    span: GRCh38
+    unit: bp
+    description: Genomic span (end - start) in GRCh38, introns included.
+  - name: MANE transcript length
+    column: mane_transcript_length
+    unit: bp
+  - name: Protein length
+    column: protein_length
+    unit: aa
+  - name: Exon count
+    column: mane_exon_count
+  - name: Protein-coding transcripts
+    column: protein_coding_transcripts
+  - name: GC content, gene
+    column: gc_gene
+    unit: "%"
+  - name: GC content, CDS
+    column: gc_cds
+    unit: "%"
+  - name: GC content, gene +-50 kb
+    column: gc_window_50kb
+    unit: "%"
+  - name: Mutation rate, synonymous
+    column: mu_syn
+  - name: Mutation rate, LoF
+    column: mu_lof
+  - name: LOEUF
+    column: loeuf
+  - name: sHet
+    column: shet_mean
+  - name: Brain expression (GTEx max TPM)
+    column: gtex_v11_brain_max_tpm
+    unit: TPM
+  - name: Brain vs other tissues (GTEx log2)
+    column: gtex_v11_brain_vs_rest_log2
+  - name: Tissue specificity (GTEx tau)
+    column: gtex_v11_tau
+  - name: Prenatal bias (BrainSpan log2)
+    column: brainspan_prenatal_log2fc
+  - name: Brain proteome specificity
+    column: jiang2020_brain_ts
+  - name: Locus group
+    column: hgnc_locus_group
+    kind: categorical
+  - name: Chromosome
+    column: grch38_chr
+    kind: categorical

@@ -392,11 +392,27 @@ class CovariateInfo(BaseModel):
     definition: str
 
 
+class PropertyInfo(BaseModel):
+    """A gene property ``POST /api/describe`` compares sets with their background on."""
+
+    name: str
+    #: ``numeric`` (rank tests) or ``categorical`` (one 2x2 table per value).
+    kind: str
+    #: The column it reads, or ``""`` for gene length (``span``).
+    column: str
+    #: For gene length: the assembly whose coordinates give it.
+    span: str = ""
+    unit: str = ""
+    description: str = ""
+
+
 class BackgroundsResponse(BaseModel):
     backgrounds: list[BackgroundInfo]
     covariates: list[CovariateInfo]
     #: Covariate pairs offered for a joint adjustment (``adjust_for``).
     combinations: list[list[str]] = Field(default_factory=list)
+    #: The properties ``POST /api/describe`` offers, in display order.
+    properties: list[PropertyInfo] = Field(default_factory=list)
 
 
 class CompareSetResult(BaseModel):
@@ -476,4 +492,98 @@ class CompareResponse(BaseModel):
     methods: str
     #: Things a reader should know before quoting the numbers -- e.g. that
     #: one set's coverage removed a large share of the background.
+    warnings: list[str] = Field(default_factory=list)
+
+
+# -- describe ------------------------------------------------------------------------
+
+
+class DescribeRequest(BaseModel):
+    """``POST /api/describe``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    #: The sets to describe, each against the background: read exactly as
+    #: ``POST /api/compare`` reads them.
+    sets: list[CompareSet] = Field(min_length=1, max_length=5)
+    #: As in ``POST /api/compare``: a preset's name (the first when omitted),
+    #: or a database gene list, identifiers, a My lists file or a share token.
+    background: str | CompareSet | None = None
+    #: Covariates to stratify by, at most two (crossed). Omitted: the first
+    #: configured covariate. ``[]``: crude results only.
+    adjust_for: list[str] | None = Field(None, max_length=2)
+    #: Property names from ``GET /api/backgrounds``. Omitted: all of them.
+    properties: list[str] | None = Field(None, min_length=1)
+    #: What a set is compared with: the background genes outside the set
+    #: (default; independent samples, as the rank test assumes), or the whole
+    #: background, the set included (a conservative test).
+    reference: Literal["background_without_set", "whole_background"] = (
+        "background_without_set"
+    )
+
+
+class AdjustedRankResult(BaseModel):
+    adjusted_for: str
+    #: Van Elteren's stratified rank-sum statistic: positive when the set is higher.
+    z: float | None
+    p_value: float | None
+    fdr: float | None
+    strata_used: int
+    caveat: str = ""
+
+
+class DescribeNumericResult(BaseModel):
+    set: str
+    property: str
+    #: The set's genes in the analysed universe, and how many have a value.
+    n_set: int
+    n_measured: int
+    #: Reference genes with a value.
+    n_reference: int
+    median_set: float | None
+    median_reference: float | None
+    #: ``median_set / median_reference``; null when the reference median is 0.
+    median_ratio: float | None
+    #: From -1 (every set value lower than every reference value) to 1.
+    rank_biserial: float | None
+    #: Two-sided Wilcoxon rank-sum test (normal approximation, tie-corrected).
+    z: float | None
+    p_value: float | None
+    fdr: float | None
+    adjusted: AdjustedRankResult | None = None
+    #: Why ``adjusted`` is null although a covariate was asked for.
+    adjusted_unavailable: str = ""
+
+
+class DescribeCategoryResult(BaseModel):
+    set: str
+    property: str
+    value: str
+    n_set_with: int
+    n_set_measured: int
+    share_set: float | None
+    n_reference_with: int
+    n_reference_measured: int
+    share_reference: float | None
+    #: Conditional maximum-likelihood estimate, with the exact 95% interval.
+    odds_ratio: Ratio
+    ci95: list[Ratio]
+    #: Two-sided Fisher's exact test.
+    p_value: float | None
+    fdr: float | None
+    adjusted: AdjustedPairResult | None = None
+    adjusted_unavailable: str = ""
+
+
+class DescribeResponse(BaseModel):
+    release: str
+    key: str
+    background: BackgroundInfo
+    reference: str
+    adjusted_for: list[str]
+    sets: list[CompareSetResult]
+    properties: list[PropertyInfo]
+    numeric: list[DescribeNumericResult]
+    categorical: list[DescribeCategoryResult]
+    methods: str
     warnings: list[str] = Field(default_factory=list)
