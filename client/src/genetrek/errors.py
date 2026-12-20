@@ -65,12 +65,17 @@ class NotAGeneList(ApiError):  # noqa: N818
     """The column is not a gene list (a Boolean column)."""
 
 
+class UnknownProperty(ApiError):  # noqa: N818
+    """No property of ``describe()`` has this name (API 1.3)."""
+
+
 #: Which exception each server code raises; any other code is an ApiError.
 BY_CODE: dict[str, type[ApiError]] = {
     "unknown_field": UnknownField,
     "unknown_gene": UnknownGene,
     "ambiguous_gene": AmbiguousGene,
     "not_a_gene_list": NotAGeneList,
+    "unknown_property": UnknownProperty,
 }
 
 #: How an API 1.0 server's errors map, by status, where it sent no code.

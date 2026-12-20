@@ -542,7 +542,7 @@ class DescribeNumericResult(BaseModel):
     n_reference: int
     median_set: float | None
     median_reference: float | None
-    #: ``median_set / median_reference``; null when the reference median is 0.
+    #: ``median_set / median_reference``; null unless both medians are positive.
     median_ratio: float | None
     #: From -1 (every set value lower than every reference value) to 1.
     rank_biserial: float | None

@@ -141,3 +141,91 @@ def test_a_set_background_needs_api_1_2(gt):
         gt.compare(["a", "b"], background=Set.field("hc_ndd"))
     with pytest.raises(ServerTooOld, match="two covariates"):
         gt.compare(["a", "b"], adjust_for=["LOEUF decile", "Gene length decile"])
+
+
+@respx.mock
+def test_describe_needs_api_1_3(gt):
+    respx.get(f"{URL}/api/health").mock(
+        return_value=httpx.Response(200, json={"api_version": "1.2"})
+    )
+    with pytest.raises(ServerTooOld, match="describe"):
+        gt.describe(["hc_ndd"])
+    with pytest.raises(ServerTooOld, match="replaying a description"):
+        gt.replay({"sets": [{"field": "hc_ndd"}], "reference": "whole_background"})
+
+
+@respx.mock
+def test_describe_flattens_the_adjusted_results(gt):
+    from genetrek import UnknownProperty  # noqa: PLC0415
+
+    respx.get(f"{URL}/api/health").mock(
+        return_value=httpx.Response(200, json={"api_version": "1.3"})
+    )
+    adjusted = {
+        "adjusted_for": "LOEUF decile",
+        "z": 2.0,
+        "p_value": 0.04,
+        "fdr": 0.05,
+        "strata_used": 11,
+        "caveat": "",
+    }
+    route = respx.post(f"{URL}/api/describe").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "release": "r1",
+                "key": "hgnc_id",
+                "background": {"name": "Coding"},
+                "reference": "background_without_set",
+                "adjusted_for": ["LOEUF decile"],
+                "sets": [{"label": "hc_ndd", "name": "hc_ndd", "n_genes": 2}],
+                "properties": [{"name": "Gene length", "kind": "numeric"}],
+                "numeric": [
+                    {
+                        "set": "hc_ndd",
+                        "property": "Gene length",
+                        "n_set": 2,
+                        "median_ratio": None,
+                        "p_value": 0.01,
+                        "fdr": 0.02,
+                        "adjusted": adjusted,
+                        "adjusted_unavailable": "",
+                    },
+                ],
+                "categorical": [
+                    {
+                        "set": "hc_ndd",
+                        "property": "Chromosome",
+                        "value": "1",
+                        "odds_ratio": "Inf",
+                        "ci95": [1.5, "Inf"],
+                        "p_value": 0.3,
+                        "fdr": 0.3,
+                        "adjusted": None,
+                        "adjusted_unavailable": "defined from the covariate",
+                    },
+                ],
+                "methods": "We compared...",
+            },
+        )
+    )
+    result = gt.describe(["hc_ndd"])
+    assert route.calls.last.request.content.startswith(b'{"sets"')
+    row = result.numeric.row(0, named=True)
+    assert row["adjusted_z"] == 2.0
+    assert row["adjusted_strata_used"] == 11
+    assert row["median_ratio"] is None
+    cat = result.categorical.row(0, named=True)
+    assert cat["odds_ratio"] == float("inf")
+    assert cat["ci95_high"] == float("inf")
+    assert cat["adjusted_odds_ratio"] is None
+    assert cat["adjusted_unavailable"] == "defined from the covariate"
+    assert repr(result).startswith("<Description of 1 sets (hc_ndd) against Coding")
+
+    respx.post(f"{URL}/api/describe").mock(
+        return_value=httpx.Response(
+            400, json={"detail": "no such property", "code": "unknown_property"}
+        )
+    )
+    with pytest.raises(UnknownProperty):
+        gt.describe(["hc_ndd"], properties=["Nope"])

@@ -17,10 +17,11 @@ from genetrek import GeneTrek, Set
 gt = GeneTrek()
 gt.genes(["SHANK3", "CHD8"], columns=["loeuf", "hc_ndd"])   # a polars DataFrame
 gt.compare([Set.field("hc_ndd"), Set.file("my_genes.txt")]).pairs
+gt.describe(["hc_ndd"]).numeric     # gene length, GC, constraint... against the background
 ```
 
 or `genetrek list hc_ndd`, `genetrek genes my_genes.txt --columns loeuf`, `genetrek
-compare hc_ndd my_genes.txt`. It sends your genes in request bodies only, and says which
+compare hc_ndd my_genes.txt`, `genetrek describe hc_ndd`. It sends your genes in request bodies only, and says which
 server answered (`genetrek info`). See its [page on PyPI](https://pypi.org/project/genetrek/)
 for the details.
 

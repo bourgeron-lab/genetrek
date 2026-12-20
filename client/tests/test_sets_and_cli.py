@@ -130,6 +130,79 @@ class TestCli:
         assert "[unknown_field]" in result.output
 
     @respx.mock
+    def test_describe_writes_its_files(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("GENETREK_URL", URL)
+        respx.get(f"{URL}/api/health").mock(
+            return_value=httpx.Response(200, json={"api_version": "1.3"})
+        )
+        route = respx.post(f"{URL}/api/describe").mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "release": "r1",
+                    "background": {"name": "Coding"},
+                    "reference": "whole_background",
+                    "sets": [{"label": "hc_ndd"}],
+                    "numeric": [
+                        {
+                            "set": "hc_ndd",
+                            "property": "Gene length",
+                            "p_value": 0.01,
+                            "adjusted": None,
+                        }
+                    ],
+                    "categorical": [
+                        {
+                            "set": "hc_ndd",
+                            "property": "Chromosome",
+                            "value": "1",
+                            "odds_ratio": 2.0,
+                            "ci95": [1.0, 4.0],
+                            "adjusted": None,
+                        }
+                    ],
+                    "methods": "We compared...",
+                    "warnings": ["few genes"],
+                },
+            )
+        )
+        out = tmp_path / "d"
+        result = CliRunner().invoke(
+            app,
+            [
+                "describe",
+                "hc_ndd",
+                "--property",
+                "Gene length",
+                "--whole-background",
+                "--adjust",
+                "none",
+                "--out",
+                str(out),
+            ],
+        )
+        assert result.exit_code == 0, result.output
+        body = json.loads(route.calls.last.request.content)
+        assert body == {
+            "sets": [{"field": "hc_ndd"}],
+            "reference": "whole_background",
+            "adjust_for": [],
+            "properties": ["Gene length"],
+        }
+        assert "Gene length" in result.stdout
+        assert "warning: few genes" in result.output
+        assert sorted(p.name for p in out.iterdir()) == [
+            "categorical.tsv",
+            "methods.txt",
+            "numeric.tsv",
+            "request.json",
+            "sets.tsv",
+        ]
+        cat = CliRunner().invoke(app, ["describe", "hc_ndd", "--categorical"])
+        assert cat.exit_code == 0, cat.output
+        assert "Chromosome" in cat.stdout
+
+    @respx.mock
     def test_json_output(self, monkeypatch):
         monkeypatch.setenv("GENETREK_URL", URL)
         respx.get(f"{URL}/api/fields/hc_ndd/genes").mock(
