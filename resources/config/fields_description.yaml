@@ -1825,3 +1825,192 @@ adhd_demontis2026:
   derived_op: null
   derived_from: []
   aliases: [adhd_demontis2023]
+mane_transcript_length:
+  fullname: MANE transcript length (bp)
+  description: "Exonic length of the gene's MANE Select transcript, in bp: the mature RNA, UTRs included. 70 genes have a non-coding MANE transcript (snRNAs, lncRNAs), counted here but with no protein length."
+  update: "20260609"
+  visibility: secondary
+  priority: 10
+  category: "Gene structure"
+  subcategory: "Transcript"
+  source: "GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC)"
+  doi: ""
+  licence: No restrictions (Ensembl/GENCODE)
+  universe: "genes with a MANE Select transcript (mane_select) annotated in GENCODE v50, patches included"
+  value_type: integer
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+mane_exon_count:
+  fullname: MANE exon count
+  description: "Number of exons in the gene's MANE Select transcript."
+  update: "20260609"
+  visibility: secondary
+  priority: 20
+  category: "Gene structure"
+  subcategory: "Transcript"
+  source: "GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC)"
+  doi: ""
+  licence: No restrictions (Ensembl/GENCODE)
+  universe: "genes with a MANE Select transcript (mane_select) annotated in GENCODE v50, patches included"
+  value_type: integer
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+protein_length:
+  fullname: Protein length (aa)
+  description: "Length of the protein encoded by the MANE Select transcript, in amino acids: its CDS length / 3 (GENCODE files the stop codon separately), rounded down for a CDS whose stop codon is completed by polyadenylation."
+  update: "20260609"
+  visibility: secondary
+  priority: 30
+  category: "Gene structure"
+  subcategory: "Transcript"
+  source: "GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC)"
+  doi: ""
+  licence: No restrictions (Ensembl/GENCODE)
+  universe: "genes whose MANE Select transcript (mane_select) is protein-coding, annotated in GENCODE v50, patches included"
+  value_type: integer
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+protein_coding_transcripts:
+  fullname: Protein-coding transcripts
+  description: "Number of the gene's GENCODE transcripts of type protein_coding or protein_coding_LoF (coding, with a loss-of-function allele in the reference): a measure of isoform complexity. 0 for a gene GENCODE annotates with no coding transcript."
+  update: "20260609"
+  visibility: secondary
+  priority: 40
+  category: "Gene structure"
+  subcategory: "Transcript"
+  source: "GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC)"
+  doi: ""
+  licence: No restrictions (Ensembl/GENCODE)
+  universe: "genes annotated in GENCODE v50"
+  value_type: integer
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+gc_gene:
+  fullname: GC content, gene (%)
+  description: "Share of G and C among the A, C, G and T bases of the gene's GRCh38 span (grch38_start to grch38_end), in percent; N bases count in neither."
+  update: "20260609"
+  visibility: secondary
+  priority: 10
+  category: "Gene structure"
+  subcategory: "GC content"
+  source: "GRCh38.p14 genome from GENCODE v50 (GRCh38.p14.genome.fa.gz)"
+  doi: ""
+  licence: No restrictions (Ensembl/GENCODE)
+  universe: "genes with GRCh38 coordinates"
+  value_type: float
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+gc_cds:
+  fullname: GC content, CDS (%)
+  description: "GC content of the MANE Select transcript's coding sequence, in percent."
+  update: "20260609"
+  visibility: secondary
+  priority: 20
+  category: "Gene structure"
+  subcategory: "GC content"
+  source: "GRCh38.p14 genome from GENCODE v50 (GRCh38.p14.genome.fa.gz); CDS from GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC)"
+  doi: ""
+  licence: No restrictions (Ensembl/GENCODE)
+  universe: "genes whose MANE Select transcript (mane_select) is protein-coding, annotated in GENCODE v50, patches included"
+  value_type: float
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+gc_window_50kb:
+  fullname: GC content, gene +-50 kb (%)
+  description: "GC content of the gene's GRCh38 span extended by 50 kb on each side, clipped at chromosome ends, in percent: the regional (isochore-scale) GC around the gene. For a long gene it is mostly the gene's own GC."
+  update: "20260609"
+  visibility: secondary
+  priority: 30
+  category: "Gene structure"
+  subcategory: "GC content"
+  source: "GRCh38.p14 genome from GENCODE v50 (GRCh38.p14.genome.fa.gz)"
+  doi: ""
+  licence: No restrictions (Ensembl/GENCODE)
+  universe: "genes with GRCh38 coordinates"
+  value_type: float
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+mu_syn:
+  fullname: Mutation rate, synonymous
+  description: "Summed per-site mutation rate of all possible synonymous variants of the transcript loeuf uses (gnomAD v4.1.2 syn.mu): the gene's mutability, independent of selection and of gnomAD's coverage."
+  update: "20261118"
+  visibility: secondary
+  priority: 60
+  category: "Constraint"
+  subcategory: "gnomAD"
+  source: "https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical, no RefSeq model (XM_) transcripts; joined on Ensembl gene ID, else NCBI gene ID"
+  doi: "10.1038/s41586-023-06045-0"
+  licence: CC0-1.0
+  universe: "genes with a gnomAD v4.1.2 constraint row for their MANE Select (else canonical) transcript, chosen as for loeuf; wider than loeuf's genes, which also need enough expected LoF variants"
+  value_type: float
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
+mu_lof:
+  fullname: Mutation rate, LoF
+  description: "Summed per-site mutation rate of all possible high-confidence loss-of-function variants of the transcript loeuf uses (gnomAD v4.1.2 lof.mu). Expected de novo LoF counts scale with it. 0 where the transcript has no possible high-confidence LoF site; loeuf is then null."
+  update: "20261118"
+  visibility: secondary
+  priority: 70
+  category: "Constraint"
+  subcategory: "gnomAD"
+  source: "https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical, no RefSeq model (XM_) transcripts; joined on Ensembl gene ID, else NCBI gene ID"
+  doi: "10.1038/s41586-023-06045-0"
+  licence: CC0-1.0
+  universe: "genes with a gnomAD v4.1.2 constraint row for their MANE Select (else canonical) transcript, chosen as for loeuf; wider than loeuf's genes, which also need enough expected LoF variants"
+  value_type: float
+  id_type: null
+  assembly: ""
+  primary_key: false
+  added: "20261220"
+  source_file: ""
+  derived_op: null
+  derived_from: []
+  aliases: []
