@@ -16,8 +16,9 @@ Do not edit it by hand.
 | Licence | Columns |
 | --- | ---: |
 | CC-BY-4.0 | 33 |
-| CC0-1.0 | 14 |
+| CC0-1.0 | 16 |
 | No restrictions (Ensembl/GENCODE, NCBI) | 9 |
+| No restrictions (Ensembl/GENCODE) | 7 |
 | None stated (PanelApp Australia) | 7 |
 | GTEx Portal Data License | 6 |
 | CC0-1.0 (via HGNC) | 5 |
@@ -57,6 +58,13 @@ Do not edit it by hand.
 | `grch37_source` | GRCh37 coordinate source | No restrictions (Ensembl/GENCODE, NCBI) | genetrek-db init |  |
 | `grch37_end` | GRCh37 end | No restrictions (Ensembl/GENCODE, NCBI) | GENCODE v50, with NCBI as a fallback |  |
 | `grch37_start` | GRCh37 start | No restrictions (Ensembl/GENCODE, NCBI) | GENCODE v50, with NCBI as a fallback |  |
+| `mane_transcript_length` | MANE transcript length (bp) | No restrictions (Ensembl/GENCODE) | GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC) |  |
+| `mane_exon_count` | MANE exon count | No restrictions (Ensembl/GENCODE) | GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC) |  |
+| `protein_length` | Protein length (aa) | No restrictions (Ensembl/GENCODE) | GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC) |  |
+| `protein_coding_transcripts` | Protein-coding transcripts | No restrictions (Ensembl/GENCODE) | GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC) |  |
+| `gc_gene` | GC content, gene (%) | No restrictions (Ensembl/GENCODE) | GRCh38.p14 genome from GENCODE v50 (GRCh38.p14.genome.fa.gz) |  |
+| `gc_cds` | GC content, CDS (%) | No restrictions (Ensembl/GENCODE) | GRCh38.p14 genome from GENCODE v50 (GRCh38.p14.genome.fa.gz); CDS from GENCODE v50 (released 2026-06-09), gencode.v50.chr_patch_hapl_scaff.annotation.gtf.gz; MANE Select transcript as recorded in mane_select (HGNC) |  |
+| `gc_window_50kb` | GC content, gene +-50 kb (%) | No restrictions (Ensembl/GENCODE) | GRCh38.p14 genome from GENCODE v50 (GRCh38.p14.genome.fa.gz) |  |
 | `hc_ndd_v7` | High-confidence NDD v7 | CC-BY-4.0 | GeneTrek curation: union of autism_genes_v7, idd_genes_v7 and epilepsy_genes_v7 | 10.1016/j.biopsych.2026.10.003 |
 | `candidate_ndd_v5` | Candidate NDD v5 | CC-BY-4.0 | GeneTrek curation |  |
 | `hc_ndd_v6` | High-confidence NDD v6 | CC-BY-4.0 | GeneTrek curation |  |
@@ -95,6 +103,8 @@ Do not edit it by hand.
 | `constraint` | Constrained genes | CC-BY-4.0 | combined constraint call |  |
 | `is_loeuf_gnomad_v4_1_2` | LOEUF score < 0.45 | CC0-1.0 | https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical; joined on Ensembl gene ID, else NCBI gene ID | 10.1038/s41586-023-06045-0 |
 | `loeuf` | LOEUF | CC0-1.0 | https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical; joined on Ensembl gene ID, else NCBI gene ID | 10.1038/s41586-023-06045-0 |
+| `mu_syn` | Mutation rate, synonymous | CC0-1.0 | https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical, no RefSeq model (XM_) transcripts; joined on Ensembl gene ID, else NCBI gene ID | 10.1038/s41586-023-06045-0 |
+| `mu_lof` | Mutation rate, LoF | CC0-1.0 | https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical, no RefSeq model (XM_) transcripts; joined on Ensembl gene ID, else NCBI gene ID | 10.1038/s41586-023-06045-0 |
 | `gnomad_constraint_flags` | gnomAD constraint flags | CC0-1.0 | https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical; joined on Ensembl gene ID, else NCBI gene ID | 10.1038/s41586-023-06045-0 |
 | `gnomad_gene_flags` | gnomAD gene flags | CC0-1.0 | https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical; joined on Ensembl gene ID, else NCBI gene ID | 10.1038/s41586-023-06045-0 |
 | `moeuf` | MOEUF | CC0-1.0 | https://gnomad.broadinstitute.org/data#v4-constraint - gnomAD v4.1.2 constraint metrics (gnomad.v4.1.2.constraint_metrics.tsv.bgz), MANE Select transcript else canonical; joined on Ensembl gene ID, else NCBI gene ID | 10.1038/s41586-023-06045-0 |

@@ -14,6 +14,11 @@ categories:
     subcategories:
       - GRCh38
       - GRCh37
+  - name: Gene structure
+    description: MANE Select transcript structure and GC content, GRCh38
+    subcategories:
+      - Transcript
+      - GC content
   - name: NDD gene lists
     description: Neurodevelopmental disorder gene lists, by trait, each led by GeneTrek's own list
     subcategories:

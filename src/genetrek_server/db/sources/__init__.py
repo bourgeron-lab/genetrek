@@ -11,7 +11,15 @@ purely to lift the eutils rate limit from 3 to 10 requests a second.
 
 from __future__ import annotations
 
-from genetrek_server.db.sources import coordinates, gencode, hgnc, ncbi
+from genetrek_server.db.sources import (
+    coordinates,
+    gencode,
+    gnomad,
+    hgnc,
+    local,
+    ncbi,
+    sequence,
+)
 from genetrek_server.db.sources.fetcher import Fetcher, FetchError, HttpFetcher
 
 __all__ = [
@@ -20,6 +28,9 @@ __all__ = [
     "HttpFetcher",
     "coordinates",
     "gencode",
+    "gnomad",
     "hgnc",
+    "local",
     "ncbi",
+    "sequence",
 ]

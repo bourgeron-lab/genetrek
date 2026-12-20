@@ -13,8 +13,8 @@ and the derived table is cached so a rebuild is instant.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, NamedTuple
 
 import polars as pl
 
@@ -192,3 +192,145 @@ def _gene_rows(
 def read(path: Path) -> pl.DataFrame:
     """Read a cached gene table."""
     return pl.read_parquet(path)
+
+
+# ------------------------------------------------------------------ structure
+
+_TRANSCRIPT_ID_RE = re.compile(r'transcript_id "([^"]+)"')
+_TRANSCRIPT_TYPE_RE = re.compile(r'transcript_type "([^"]+)"')
+_MANE_TAG = 'tag "MANE_Select"'
+
+#: Transcript types counted as protein-coding. ``protein_coding_LoF`` (from
+#: GENCODE v49) is a coding transcript whose reference sequence carries a
+#: loss-of-function allele, as IFNL4's does; leaving it out would give such genes
+#: zero coding transcripts.
+CODING_TYPES = frozenset({"protein_coding", "protein_coding_LoF"})
+
+#: Per-gene table of :func:`gene_structure`.
+CODING_SCHEMA: dict[str, pl.DataType] = {
+    "ensg": pl.String(),
+    "protein_coding_transcripts": pl.Int64(),
+}
+
+#: Per-MANE-transcript table of :func:`gene_structure`.
+MANE_SCHEMA: dict[str, pl.DataType] = {
+    "transcript_id": pl.String(),
+    "ensg": pl.String(),
+    "chrom": pl.String(),
+    "length": pl.Int64(),
+    "exons": pl.Int64(),
+    "cds_length": pl.Int64(),
+}
+
+#: CDS segments of the MANE transcripts (1-based, inclusive).
+SEGMENT_SCHEMA: dict[str, pl.DataType] = {
+    "transcript_id": pl.String(),
+    "chrom": pl.String(),
+    "start": pl.Int64(),
+    "end": pl.Int64(),
+}
+
+_STRUCTURE_FEATURES = frozenset({"transcript", "exon", "CDS"})
+
+
+class Structure(NamedTuple):
+    """What :func:`gene_structure` reads from a GTF."""
+
+    coding: pl.DataFrame
+    mane: pl.DataFrame
+    segments: pl.DataFrame
+
+
+@dataclass
+class _Transcript:
+    ensg: str
+    chrom: str
+    length: int = 0
+    exons: int = 0
+    cds: int = 0
+    segments: list[tuple[str, int, int]] = field(default_factory=list)
+
+
+def _structure_line(raw: str) -> tuple[str, str, str, str, int, int] | None:
+    """``(feature, ensg, attributes, chrom, start, end)`` for a line that matters.
+
+    ``None`` for comments, other features, and the chrY PAR copies.
+    """
+    if not raw or raw[0] == "#":
+        return None
+    parts = raw.split("\t", 9)
+    if len(parts) < _GTF_FIELDS or parts[2] not in _STRUCTURE_FEATURES:
+        return None
+    gene = _GENE_ID_RE.search(parts[8])
+    if gene is None or "_PAR_Y" in gene.group(1):
+        return None
+    return (
+        parts[2],
+        _ID_SUFFIX_RE.sub("", gene.group(1)),
+        parts[8],
+        parts[0].removeprefix("chr"),
+        int(parts[3]),
+        int(parts[4]),
+    )
+
+
+def gene_structure(lines: Iterable[str]) -> Structure:
+    """Transcript structure from a GTF, in one pass.
+
+    Read the ``chr_patch_hapl_scaff`` GTF, not the main one: it is a superset
+    that also annotates the patches and alternate haplotypes, which is where
+    GENCODE puts the MANE Select transcript of a gene whose GRCh38 sequence is
+    wrong or carries a rare allele (SHANK3, ASPN, the KIR and HLA genes...). On a
+    patch the gene has another Ensembl gene id, so MANE transcripts are keyed
+    by transcript id, which is how the database's ``mane_select`` names them.
+
+    GENCODE files the stop codon as its own ``stop_codon`` feature, so a complete
+    CDS is ``3 x`` the protein length. chrY PAR copies (``_PAR_Y``) are skipped:
+    the chrX copy is the same gene and transcript.
+
+    Returns:
+        The number of :data:`CODING_TYPES` transcripts per gene id, every
+        MANE Select transcript's exonic length, exon count and CDS length, and
+        the CDS segments of those transcripts.
+    """
+    coding: dict[str, int] = {}
+    mane: dict[str, _Transcript] = {}
+    for parsed in map(_structure_line, lines):
+        if parsed is None:
+            continue
+        feature, ensg, attributes, chrom, start, end = parsed
+        if feature == "transcript":
+            kind = _TRANSCRIPT_TYPE_RE.search(attributes)
+            is_coding = kind is not None and kind.group(1) in CODING_TYPES
+            coding[ensg] = coding.get(ensg, 0) + is_coding
+            continue
+        transcript = _TRANSCRIPT_ID_RE.search(attributes)
+        if _MANE_TAG not in attributes or transcript is None:
+            continue
+        record = mane.setdefault(
+            transcript.group(1),
+            _Transcript(ensg=ensg, chrom=chrom),
+        )
+        if feature == "exon":
+            record.length += end - start + 1
+            record.exons += 1
+        else:
+            record.cds += end - start + 1
+            record.segments.append((chrom, start, end))
+
+    return Structure(
+        coding=pl.DataFrame(list(coding.items()), schema=CODING_SCHEMA, orient="row"),
+        mane=pl.DataFrame(
+            [
+                (tid, r.ensg, r.chrom, r.length, r.exons, r.cds or None)
+                for tid, r in mane.items()
+            ],
+            schema=MANE_SCHEMA,
+            orient="row",
+        ),
+        segments=pl.DataFrame(
+            [(tid, *seg) for tid, r in mane.items() for seg in r.segments],
+            schema=SEGMENT_SCHEMA,
+            orient="row",
+        ),
+    )
